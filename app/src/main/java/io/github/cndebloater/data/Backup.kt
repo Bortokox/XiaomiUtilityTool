@@ -1,0 +1,135 @@
+package io.github.cndebloater.data
+
+import android.os.Build
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * Backup file (JSON):
+ * {
+ *   "format": "cn-debloater-backup", "version": 1,
+ *   "created": "2026-12-11T22:30:00", "device": "Xiaomi 23127PN0CC", "rom": "OS1.0.x.0.UNCCNXM",
+ *   "removed":  ["com.miui.analytics", ...],
+ *   "disabled": ["com.miui.video", ...],
+ *   "power": { "com.tencent.mm": ["WHITELIST", "AUTOSTART", "NO_RESTRICTIONS", "LOCK_RECENTS"], ... }
+ * }
+ */
+data class Backup(
+    val created: String,
+    val device: String,
+    val rom: String,
+    val removed: Set<String>,
+    val disabled: Set<String>,
+    val power: Map<String, Set<PowerOption>>,
+) {
+    fun toJson(): String = JSONObject().apply {
+        put("format", FORMAT)
+        put("version", VERSION)
+        put("created", created)
+        put("device", device)
+        put("rom", rom)
+        put("removed", JSONArray(removed.sorted()))
+        put("disabled", JSONArray(disabled.sorted()))
+        put("power", JSONObject().apply {
+            power.toSortedMap().forEach { (pkg, opts) ->
+                put(pkg, JSONArray(opts.sortedBy { it.ordinal }.map { it.name }))
+            }
+        })
+    }.toString(2)
+
+    companion object {
+        const val FORMAT = "cn-debloater-backup"
+        const val VERSION = 1
+
+        fun create(apps: List<AppItem>, power: Map<String, PowerStatus>): Backup {
+            val installed = apps.filter { it.status != AppStatus.REMOVED }.map { it.pkg }.toSet()
+            val powerOpts = power.filterKeys { it in installed }.mapValues { (_, s) ->
+                buildSet {
+                    if (s.whitelisted) add(PowerOption.WHITELIST)
+                    if (s.autostart == true) add(PowerOption.AUTOSTART)
+                    if (s.noRestrictions == true) add(PowerOption.NO_RESTRICTIONS)
+                    if (s.lockedInRecents == true) add(PowerOption.LOCK_RECENTS)
+                }
+            }.filterValues { it.isNotEmpty() }
+            return Backup(
+                created = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(Date()),
+                device = "${Build.MANUFACTURER} ${Build.MODEL}",
+                rom = Build.DISPLAY,
+                removed = apps.filter { it.status == AppStatus.REMOVED }.map { it.pkg }.toSet(),
+                disabled = apps.filter { it.status == AppStatus.DISABLED }.map { it.pkg }.toSet(),
+                power = powerOpts,
+            )
+        }
+
+        /** Throws IllegalArgumentException with a readable message on bad input. */
+        fun parse(text: String): Backup {
+            val o = runCatching { JSONObject(text) }.getOrElse {
+                throw IllegalArgumentException("Not a valid backup file (not JSON).")
+            }
+            require(o.optString("format") == FORMAT) { "Not a CN Debloater backup file." }
+            require(o.optInt("version") <= VERSION) { "Backup was made by a newer app version." }
+            fun strings(a: JSONArray?) = buildSet { if (a != null) for (i in 0 until a.length()) add(a.getString(i)) }
+            val power = mutableMapOf<String, Set<PowerOption>>()
+            o.optJSONObject("power")?.let { p ->
+                p.keys().forEach { pkg ->
+                    power[pkg] = strings(p.optJSONArray(pkg))
+                        .mapNotNull { name -> PowerOption.entries.firstOrNull { it.name == name } }
+                        .toSet()
+                }
+            }
+            return Backup(
+                created = o.optString("created"),
+                device = o.optString("device"),
+                rom = o.optString("rom"),
+                removed = strings(o.optJSONArray("removed")),
+                disabled = strings(o.optJSONArray("disabled")),
+                power = power.filterValues { it.isNotEmpty() },
+            )
+        }
+    }
+}
+
+/** What restoring a [Backup] would change on this device right now. */
+data class RestorePlan(
+    val backup: Backup,
+    val toRemove: List<AppItem>,
+    val toDisable: List<AppItem>,
+    val power: List<Pair<AppItem, Set<PowerOption>>>,
+    /** Packages in the backup that don't exist on this device (or are protected). */
+    val skipped: Int,
+) {
+    val isEmpty get() = toRemove.isEmpty() && toDisable.isEmpty() && power.isEmpty()
+
+    companion object {
+        fun build(backup: Backup, apps: List<AppItem>, power: Map<String, PowerStatus>): RestorePlan {
+            val byPkg = apps.associateBy { it.pkg }
+            var skipped = 0
+            fun lookup(pkg: String): AppItem? =
+                byPkg[pkg]?.takeIf { !it.isProtected } ?: run { skipped++; null }
+
+            val toRemove = backup.removed.mapNotNull(::lookup).filter { it.status != AppStatus.REMOVED }
+            val toDisable = backup.disabled.filter { it !in backup.removed }.mapNotNull(::lookup)
+                .filter { it.status == AppStatus.INSTALLED }
+            val removing = toRemove.map { it.pkg }.toSet()
+            val powerList = backup.power.mapNotNull { (pkg, opts) ->
+                val item = byPkg[pkg] ?: run { skipped++; return@mapNotNull null }
+                if (item.status == AppStatus.REMOVED || pkg in removing) return@mapNotNull null
+                val cur = power[pkg]
+                // only options that aren't already on
+                val missing = opts.filterTo(mutableSetOf()) { o ->
+                    when (o) {
+                        PowerOption.WHITELIST -> cur?.whitelisted != true
+                        PowerOption.AUTOSTART -> cur?.autostart != true
+                        PowerOption.NO_RESTRICTIONS -> cur?.noRestrictions != true
+                        PowerOption.LOCK_RECENTS -> cur?.lockedInRecents != true
+                    }
+                }
+                if (missing.isEmpty()) null else item to missing
+            }
+            return RestorePlan(backup, toRemove, toDisable, powerList, skipped)
+        }
+    }
+}
