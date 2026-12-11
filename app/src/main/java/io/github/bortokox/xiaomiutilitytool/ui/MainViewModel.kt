@@ -1,22 +1,22 @@
-package io.github.cndebloater.ui
+package io.github.bortokox.xiaomiutilitytool.ui
 
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.cndebloater.data.Action
-import io.github.cndebloater.data.ActionResult
-import io.github.cndebloater.data.AppItem
-import io.github.cndebloater.data.AppRepository
-import io.github.cndebloater.data.AppStatus
-import io.github.cndebloater.data.Backup
-import io.github.cndebloater.data.RestorePlan
-import io.github.cndebloater.data.PowerOption
-import io.github.cndebloater.data.PowerRepository
-import io.github.cndebloater.data.PowerStatus
-import io.github.cndebloater.data.Safety
-import io.github.cndebloater.shell.ShizukuShell
-import io.github.cndebloater.shell.ShizukuState
+import io.github.bortokox.xiaomiutilitytool.data.Action
+import io.github.bortokox.xiaomiutilitytool.data.ActionResult
+import io.github.bortokox.xiaomiutilitytool.data.AppItem
+import io.github.bortokox.xiaomiutilitytool.data.AppRepository
+import io.github.bortokox.xiaomiutilitytool.data.AppStatus
+import io.github.bortokox.xiaomiutilitytool.data.Backup
+import io.github.bortokox.xiaomiutilitytool.data.RestorePlan
+import io.github.bortokox.xiaomiutilitytool.data.PowerOption
+import io.github.bortokox.xiaomiutilitytool.data.PowerRepository
+import io.github.bortokox.xiaomiutilitytool.data.PowerStatus
+import io.github.bortokox.xiaomiutilitytool.data.Safety
+import io.github.bortokox.xiaomiutilitytool.shell.ShizukuShell
+import io.github.bortokox.xiaomiutilitytool.shell.ShizukuState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -139,7 +139,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun backupFileName(): String =
-        "cn-debloater-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US)
+        "xiaomi-utility-tool-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US)
             .format(java.util.Date()) + ".json"
 
     fun writeBackup(uri: Uri) = viewModelScope.launch {

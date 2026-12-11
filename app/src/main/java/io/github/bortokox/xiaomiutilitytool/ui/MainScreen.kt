@@ -1,4 +1,4 @@
-package io.github.cndebloater.ui
+package io.github.bortokox.xiaomiutilitytool.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -76,12 +76,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import io.github.cndebloater.data.Action
-import io.github.cndebloater.data.AppItem
-import io.github.cndebloater.data.AppStatus
-import io.github.cndebloater.data.Safety
-import io.github.cndebloater.shell.ShizukuShell
-import io.github.cndebloater.shell.ShizukuState
+import io.github.bortokox.xiaomiutilitytool.data.Action
+import io.github.bortokox.xiaomiutilitytool.data.AppItem
+import io.github.bortokox.xiaomiutilitytool.data.AppStatus
+import io.github.bortokox.xiaomiutilitytool.data.Safety
+import io.github.bortokox.xiaomiutilitytool.shell.ShizukuShell
+import io.github.bortokox.xiaomiutilitytool.shell.ShizukuState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,7 +109,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
             TopAppBar(
                 title = {
                     Column {
-                        Text("CN Debloater")
+                        Text("Xiaomi Utility Tool")
                         if (shizuku == ShizukuState.READY) {
                             Text(
                                 "Shizuku ${ShizukuShell.backend()} · ${ShizukuShell.backendName} · user ${vm.repo.userId}",
@@ -504,12 +504,12 @@ private fun ShizukuSetup(state: ShizukuState, ctx: Context, onHelp: () -> Unit) 
                             "via Wireless debugging (no PC needed) or ADB."
                         ShizukuState.OUTDATED -> "Your Shizuku version is too old. Please update Shizuku."
                         ShizukuState.NO_PERMISSION -> if (ShizukuShell.permanentlyDenied())
-                            "Permission was denied. Open Shizuku → Authorized apps and allow CN Debloater."
-                        else "CN Debloater needs Shizuku permission to manage system apps."
+                            "Permission was denied. Open Shizuku → Authorized apps and allow Xiaomi Utility Tool."
+                        else "Xiaomi Utility Tool needs Shizuku permission to manage system apps."
                         ShizukuState.CONNECTING -> "Connecting to Shizuku…"
                         ShizukuState.READY -> "Ready"
                         ShizukuState.FAILED -> "Could not connect to Shizuku.\n\n${ShizukuShell.lastError ?: ""}\n\n" +
-                            "Try: stop and restart Shizuku, set Shizuku and CN Debloater battery saver to " +
+                            "Try: stop and restart Shizuku, set Shizuku and Xiaomi Utility Tool battery saver to " +
                             "\"No restrictions\", then tap Retry."
                     },
                 )

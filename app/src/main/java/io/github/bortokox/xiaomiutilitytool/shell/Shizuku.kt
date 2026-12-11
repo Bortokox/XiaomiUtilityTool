@@ -1,4 +1,4 @@
-package io.github.cndebloater.shell
+package io.github.bortokox.xiaomiutilitytool.shell
 
 import android.content.ComponentName
 import android.content.ServiceConnection
@@ -7,7 +7,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
-import io.github.cndebloater.BuildConfig
+import io.github.bortokox.xiaomiutilitytool.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +28,7 @@ enum class ShizukuState { NOT_RUNNING, OUTDATED, NO_PERMISSION, CONNECTING, READ
  * never hangs on "Connecting".
  */
 object ShizukuShell {
-    private const val TAG = "CNDebloater"
+    private const val TAG = "XiaomiUtilityTool"
     private const val REQUEST_CODE = 4242
     private const val BIND_TIMEOUT_MS = 10_000L
 

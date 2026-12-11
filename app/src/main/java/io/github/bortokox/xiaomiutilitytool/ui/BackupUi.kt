@@ -1,4 +1,4 @@
-package io.github.cndebloater.ui
+package io.github.bortokox.xiaomiutilitytool.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -27,7 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.cndebloater.data.RestorePlan
+import io.github.bortokox.xiaomiutilitytool.data.RestorePlan
 
 @Composable
 fun RestoreDialog(plan: RestorePlan, onRestore: (Boolean, Boolean, Boolean) -> Unit, onDismiss: () -> Unit) {

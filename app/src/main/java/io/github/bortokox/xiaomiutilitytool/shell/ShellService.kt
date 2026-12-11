@@ -1,4 +1,4 @@
-package io.github.cndebloater.shell
+package io.github.bortokox.xiaomiutilitytool.shell
 
 import android.os.Binder
 import android.os.IBinder
@@ -10,7 +10,7 @@ import kotlin.system.exitProcess
  * the app and the Shizuku user service. Kept AIDL-free so no extra build tools are needed.
  */
 object ShellProtocol {
-    const val DESCRIPTOR = "io.github.cndebloater.IShellService"
+    const val DESCRIPTOR = "io.github.bortokox.xiaomiutilitytool.IShellService"
     const val TRANSACTION_EXEC = IBinder.FIRST_CALL_TRANSACTION + 1
 
     /** Shizuku calls this transaction code to tear the service down. */

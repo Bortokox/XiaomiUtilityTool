@@ -5,15 +5,15 @@ plugins {
 }
 
 android {
-    namespace = "io.github.cndebloater"
+    namespace = "io.github.bortokox.xiaomiutilitytool"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "io.github.cndebloater"
+        applicationId = "io.github.bortokox.xiaomiutilitytool"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
     }
 
     buildTypes {

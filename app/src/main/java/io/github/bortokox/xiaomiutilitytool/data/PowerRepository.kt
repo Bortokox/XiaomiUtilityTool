@@ -1,7 +1,7 @@
-package io.github.cndebloater.data
+package io.github.bortokox.xiaomiutilitytool.data
 
-import io.github.cndebloater.shell.MiuiProcessManager
-import io.github.cndebloater.shell.ShizukuShell
+import io.github.bortokox.xiaomiutilitytool.shell.MiuiProcessManager
+import io.github.bortokox.xiaomiutilitytool.shell.ShizukuShell
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlinx.coroutines.Dispatchers

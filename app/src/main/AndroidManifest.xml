@@ -12,7 +12,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.CNDebloater">
+        android:theme="@style/Theme.XiaomiUtilityTool">
 
         <activity
             android:name=".MainActivity"

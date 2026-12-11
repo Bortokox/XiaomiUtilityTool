@@ -1,4 +1,4 @@
-package io.github.cndebloater.data
+package io.github.bortokox.xiaomiutilitytool.data
 
 enum class Safety(val label: String, val help: String) {
     RECOMMENDED("Recommended", "Safe to remove. Ads, trackers and preinstalled apps with no system role."),
@@ -182,6 +182,6 @@ object BloatList {
         "com.miui.systemui.plugin",
         "com.xiaomi.finddevice",
         "moe.shizuku.privileged.api",
-        "io.github.cndebloater",
+        "io.github.bortokox.xiaomiutilitytool",
     )
 }

@@ -1,4 +1,4 @@
-package io.github.cndebloater.data
+package io.github.bortokox.xiaomiutilitytool.data
 
 import android.os.Build
 import org.json.JSONArray
@@ -10,7 +10,7 @@ import java.util.Locale
 /**
  * Backup file (JSON):
  * {
- *   "format": "cn-debloater-backup", "version": 1,
+ *   "format": "xiaomi-utility-tool-backup", "version": 1,
  *   "created": "2026-12-11T22:30:00", "device": "Xiaomi 23127PN0CC", "rom": "OS1.0.x.0.UNCCNXM",
  *   "removed":  ["com.miui.analytics", ...],
  *   "disabled": ["com.miui.video", ...],
@@ -41,7 +41,10 @@ data class Backup(
     }.toString(2)
 
     companion object {
-        const val FORMAT = "cn-debloater-backup"
+        const val FORMAT = "xiaomi-utility-tool-backup"
+
+        /** Backups made before the app was renamed (as "CN Debloater") are still accepted. */
+        private val ACCEPTED_FORMATS = setOf(FORMAT, "cn-debloater-backup")
         const val VERSION = 1
 
         fun create(apps: List<AppItem>, power: Map<String, PowerStatus>): Backup {
@@ -69,7 +72,7 @@ data class Backup(
             val o = runCatching { JSONObject(text) }.getOrElse {
                 throw IllegalArgumentException("Not a valid backup file (not JSON).")
             }
-            require(o.optString("format") == FORMAT) { "Not a CN Debloater backup file." }
+            require(o.optString("format") in ACCEPTED_FORMATS) { "Not a Xiaomi Utility Tool backup file." }
             require(o.optInt("version") <= VERSION) { "Backup was made by a newer app version." }
             fun strings(a: JSONArray?) = buildSet { if (a != null) for (i in 0 until a.length()) add(a.getString(i)) }
             val power = mutableMapOf<String, Set<PowerOption>>()

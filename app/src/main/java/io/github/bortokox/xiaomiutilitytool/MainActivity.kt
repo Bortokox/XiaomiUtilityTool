@@ -1,12 +1,12 @@
-package io.github.cndebloater
+package io.github.bortokox.xiaomiutilitytool
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import io.github.cndebloater.shell.ShizukuShell
-import io.github.cndebloater.ui.AppTheme
-import io.github.cndebloater.ui.MainScreen
+import io.github.bortokox.xiaomiutilitytool.shell.ShizukuShell
+import io.github.bortokox.xiaomiutilitytool.ui.AppTheme
+import io.github.bortokox.xiaomiutilitytool.ui.MainScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

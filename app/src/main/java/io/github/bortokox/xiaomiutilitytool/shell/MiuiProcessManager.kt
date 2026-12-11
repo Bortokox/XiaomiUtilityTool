@@ -1,4 +1,4 @@
-package io.github.cndebloater.shell
+package io.github.bortokox.xiaomiutilitytool.shell
 
 import android.os.IBinder
 import android.util.Log
@@ -15,7 +15,7 @@ import java.lang.reflect.InvocationTargetException
  * The ROM's own stub class is used, so transaction codes always match the ROM.
  */
 object MiuiProcessManager {
-    private const val TAG = "CNDebloater"
+    private const val TAG = "XiaomiUtilityTool"
     private const val SERVICE = "ProcessManager"
 
     private fun service(): Any? {

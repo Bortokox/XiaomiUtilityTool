@@ -1,4 +1,4 @@
-# CN Debloater
+# Xiaomi Utility Tool
 
 An Android app that uses **Shizuku** to debloat **Chinese (CN) MIUI / HyperOS** ROMs on Xiaomi, Redmi and POCO phones. You don't need root or a PC.
 
@@ -31,7 +31,7 @@ Removed apps are uninstalled **for your user only**. The APK stays on `/system`,
 2. Developer options: turn on **USB debugging**, **USB debugging (Security settings)** and **Wireless debugging**.
 3. Install [Shizuku](https://github.com/RikkaApps/Shizuku/releases) and start it with **Wireless debugging**.
 4. In Security → Battery, set Shizuku to *No restrictions* so MIUI doesn't kill it.
-5. Open CN Debloater and tap **Grant permission**.
+5. Open Xiaomi Utility Tool and tap **Grant permission**.
 
 ## Safety notes
 - Start with **Recommended** only.

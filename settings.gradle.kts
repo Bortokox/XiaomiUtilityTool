@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "CNDebloater"
+rootProject.name = "XiaomiUtilityTool"
 include(":app")

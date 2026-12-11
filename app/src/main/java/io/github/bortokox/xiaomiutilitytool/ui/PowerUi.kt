@@ -1,4 +1,4 @@
-package io.github.cndebloater.ui
+package io.github.bortokox.xiaomiutilitytool.ui
 
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -45,9 +45,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.cndebloater.data.AppItem
-import io.github.cndebloater.data.PowerOption
-import io.github.cndebloater.data.PowerStatus
+import io.github.bortokox.xiaomiutilitytool.data.AppItem
+import io.github.bortokox.xiaomiutilitytool.data.PowerOption
+import io.github.bortokox.xiaomiutilitytool.data.PowerStatus
 
 private val On = Color(0xFF2E7D32)
 private val Off = Color(0xFF9E9E9E)

@@ -1,4 +1,4 @@
-package io.github.cndebloater.ui
+package io.github.bortokox.xiaomiutilitytool.ui
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -25,9 +25,9 @@ fun AppTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, content = content)
 }
 
-fun safetyColor(s: io.github.cndebloater.data.Safety): Color = when (s) {
-    io.github.cndebloater.data.Safety.RECOMMENDED -> Color(0xFF2E7D32)
-    io.github.cndebloater.data.Safety.ADVANCED -> Color(0xFF1565C0)
-    io.github.cndebloater.data.Safety.EXPERT -> Color(0xFFEF6C00)
-    io.github.cndebloater.data.Safety.UNSAFE -> Color(0xFFC62828)
+fun safetyColor(s: io.github.bortokox.xiaomiutilitytool.data.Safety): Color = when (s) {
+    io.github.bortokox.xiaomiutilitytool.data.Safety.RECOMMENDED -> Color(0xFF2E7D32)
+    io.github.bortokox.xiaomiutilitytool.data.Safety.ADVANCED -> Color(0xFF1565C0)
+    io.github.bortokox.xiaomiutilitytool.data.Safety.EXPERT -> Color(0xFFEF6C00)
+    io.github.bortokox.xiaomiutilitytool.data.Safety.UNSAFE -> Color(0xFFC62828)
 }

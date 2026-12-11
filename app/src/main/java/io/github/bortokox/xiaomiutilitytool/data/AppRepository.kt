@@ -1,11 +1,11 @@
-package io.github.cndebloater.data
+package io.github.bortokox.xiaomiutilitytool.data
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
-import io.github.cndebloater.shell.ShellProtocol
-import io.github.cndebloater.shell.ShizukuShell
+import io.github.bortokox.xiaomiutilitytool.shell.ShellProtocol
+import io.github.bortokox.xiaomiutilitytool.shell.ShizukuShell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -102,7 +102,7 @@ class AppRepository(private val context: Context) {
 
     /** ADB commands equivalent to the given removals, for safekeeping / recovery. */
     fun restoreScript(pkgs: Collection<String>): String = buildString {
-        appendLine("# CN Debloater restore script: run with a PC: adb shell < this_file")
+        appendLine("# Xiaomi Utility Tool restore script: run with a PC: adb shell < this_file")
         pkgs.sorted().forEach {
             appendLine("cmd package install-existing --user $userId $it")
             appendLine("pm enable --user $userId $it")
