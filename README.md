@@ -9,7 +9,8 @@ An Android app that uses **Shizuku** to debloat **Chinese (CN) MIUI / HyperOS** 
 - **Whitelist tab**: pick apps and turn on **battery optimization whitelist**, **Autostart** and **No battery restrictions** and **Lock in Recents** in one go (or revert). Each app shows its current state. A ⚙ shortcut opens Xiaomi's own battery saver, Autostart and app info pages.
 - **Protected list**: about 30 packages that can cause boot loops are locked (SystemUI, Settings, launcher, Security Center, package installer, Shizuku…).
 - Batch actions, a warning before risky selections, and a result report for each package.
-- **Back up / Restore app list** (menu): saves removed and disabled apps plus Whitelist-tab settings to a JSON file. Restore shows a preview of only what differs, then re-applies it. Use it after a factory reset, after an OTA update that brings bloat back, or on a second phone.
+- **Language tab** (Android 13+): set the language of any installed app independently of the system language, or reset it to the system default. The picker shows which languages the selected apps actually include translations for.
+- **Back up / Restore app list** (menu): saves removed and disabled apps plus Whitelist-tab settings and app languages to a JSON file. Restore shows a preview of only what differs, then re-applies it. Use it after a factory reset, after an OTA update that brings bloat back, or on a second phone.
 - **Copy ADB restore script** (menu): a script you can run with `adb shell` to recover from a PC.
 
 ## How it works
@@ -22,6 +23,7 @@ An Android app that uses **Shizuku** to debloat **Chinese (CN) MIUI / HyperOS** 
 | Whitelist | `cmd deviceidle whitelist +<pkg>` |
 | Autostart | `cmd appops set <pkg> 10008 allow` (MIUI's Autostart op) |
 | Lock in Recents | MIUI `ProcessManager.updateApplicationLockedState` via Shizuku (persisted in `settings system locked_apps`) |
+| App language | `cmd locale set-app-locales <pkg> --user 0 --locales <tag>` (no `--locales` = reset) |
 | No restrictions | `appops RUN_IN_BACKGROUND/RUN_ANY_IN_BACKGROUND allow`, `am set-standby-bucket active`, MIUI PowerKeeper `bgControl=noRestrict` |
 
 Removed apps are uninstalled **for your user only**. The APK stays on `/system`, so the change can be undone in the app, and a factory reset brings everything back.

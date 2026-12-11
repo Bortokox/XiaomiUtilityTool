@@ -10,6 +10,7 @@ import io.github.bortokox.xiaomiutilitytool.data.AppItem
 import io.github.bortokox.xiaomiutilitytool.data.AppRepository
 import io.github.bortokox.xiaomiutilitytool.data.AppStatus
 import io.github.bortokox.xiaomiutilitytool.data.Backup
+import io.github.bortokox.xiaomiutilitytool.data.LanguageRepository
 import io.github.bortokox.xiaomiutilitytool.data.RestorePlan
 import io.github.bortokox.xiaomiutilitytool.data.PowerOption
 import io.github.bortokox.xiaomiutilitytool.data.PowerRepository
@@ -24,7 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Tab(val title: String) { BLOAT("Bloatware"), ALL("All apps"), REMOVED("Removed"), POWER("Whitelist") }
+enum class Tab(val title: String) { BLOAT("Bloatware"), ALL("All apps"), REMOVED("Removed"), POWER("Whitelist"), LANGUAGE("Language") }
 
 data class UiState(
     val apps: List<AppItem> = emptyList(),
@@ -41,6 +42,9 @@ data class UiState(
     val power: Map<String, PowerStatus> = emptyMap(),
     val powerLoading: Boolean = false,
     val powerIncludeSystem: Boolean = false,
+    /** pkg -> "" (system default) or BCP-47 tags. */
+    val appLocales: Map<String, String> = emptyMap(),
+    val langLoading: Boolean = false,
     val restorePlan: RestorePlan? = null,
     val message: String? = null,
 )
@@ -48,6 +52,7 @@ data class UiState(
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     val repo = AppRepository(app)
     val powerRepo = PowerRepository(repo.userId)
+    val langRepo = LanguageRepository(app, repo.userId)
 
     private val _ui = MutableStateFlow(UiState())
     val ui: StateFlow<UiState> = _ui
@@ -69,6 +74,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     s.copy(apps = apps, loading = false, selected = s.selected intersect existing)
                 }
                 if (_ui.value.tab == Tab.POWER) loadPower()
+                if (_ui.value.tab == Tab.LANGUAGE) loadLanguages()
             }
             .onFailure { t -> _ui.update { it.copy(loading = false, error = t.message ?: t.toString()) } }
     }
@@ -76,11 +82,47 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setTab(t: Tab) {
         _ui.update { it.copy(tab = t, selected = emptySet()) }
         if (t == Tab.POWER) loadPower()
+        if (t == Tab.LANGUAGE) loadLanguages()
     }
 
+    /** "Include system apps" chip, shared by the Whitelist and Language tabs. */
     fun togglePowerSystem() {
         _ui.update { it.copy(powerIncludeSystem = !it.powerIncludeSystem, selected = emptySet()) }
-        loadPower()
+        if (_ui.value.tab == Tab.LANGUAGE) loadLanguages() else loadPower()
+    }
+
+    fun loadLanguages() = viewModelScope.launch {
+        if (!langRepo.supported) return@launch
+        val pkgs = powerCandidates(_ui.value).map { it.pkg }
+        if (pkgs.isEmpty()) return@launch
+        _ui.update { it.copy(langLoading = true) }
+        runCatching { langRepo.load(pkgs) }
+            .onSuccess { m -> _ui.update { it.copy(appLocales = it.appLocales + m, langLoading = false) } }
+            .onFailure { t -> _ui.update { it.copy(langLoading = false, error = t.message ?: t.toString()) } }
+    }
+
+    /** [tag] null = reset to the system language. */
+    fun runSetLanguage(tag: String?) = viewModelScope.launch {
+        val pkgs = _ui.value.selected.toList()
+        if (pkgs.isEmpty()) return@launch
+        _ui.update { it.copy(running = true, progress = 0 to pkgs.size) }
+        val results = mutableListOf<ActionResult>()
+        pkgs.forEach { p ->
+            results += langRepo.set(p, tag)
+            _ui.update { it.copy(progress = results.size to pkgs.size) }
+        }
+        _ui.update { it.copy(running = false, progress = null, selected = emptySet(), lastResults = results) }
+        loadLanguages()
+    }
+
+    /** Current language of every installed app (system apps included: on CN ROMs they matter most). */
+    private suspend fun loadBackupLanguages(): Map<String, String> {
+        if (!langRepo.supported) return emptyMap()
+        val s = _ui.value
+        val pkgs = s.apps.filter { it.status != AppStatus.REMOVED }.map { it.pkg }
+        val m = s.appLocales + langRepo.load(pkgs)
+        _ui.update { it.copy(appLocales = m) }
+        return m
     }
 
     private fun powerCandidates(s: UiState) =
@@ -121,7 +163,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun clearSelection() = _ui.update { it.copy(selected = emptySet()) }
     fun selectAll(items: List<AppItem>) = _ui.update {
-        val pick = if (it.tab == Tab.POWER) items else items.filter { a -> !a.isProtected }
+        val pick = if (it.tab == Tab.POWER || it.tab == Tab.LANGUAGE) items else items.filter { a -> !a.isProtected }
         it.copy(selected = it.selected + pick.map { a -> a.pkg })
     }
     fun dismissResults() = _ui.update { it.copy(lastResults = null) }
@@ -145,14 +187,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun writeBackup(uri: Uri) = viewModelScope.launch {
         _ui.update { it.copy(running = true) }
         val msg = runCatching {
-            val backup = Backup.create(_ui.value.apps, loadAllPower())
+            val backup = Backup.create(_ui.value.apps, loadAllPower(), loadBackupLanguages())
             withContext(Dispatchers.IO) {
                 getApplication<Application>().contentResolver.openOutputStream(uri)!!.use {
                     it.write(backup.toJson().toByteArray())
                 }
             }
             "Backup saved: ${backup.removed.size} removed, ${backup.disabled.size} disabled, " +
-                "${backup.power.size} apps with whitelist settings."
+                "${backup.power.size} apps with whitelist settings, ${backup.languages.size} app languages."
         }.getOrElse { "Backup failed: ${it.message ?: it}" }
         _ui.update { it.copy(running = false, message = msg) }
     }
@@ -166,7 +208,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             val backup = Backup.parse(text)
-            RestorePlan.build(backup, _ui.value.apps, loadAllPower())
+            RestorePlan.build(backup, _ui.value.apps, loadAllPower(), loadBackupLanguages())
         }.onSuccess { plan ->
             _ui.update {
                 if (plan.isEmpty) it.copy(running = false, message = "Nothing to restore. This phone already matches the backup" +
@@ -178,10 +220,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun runRestore(plan: RestorePlan, remove: Boolean, disable: Boolean, power: Boolean) = viewModelScope.launch {
+    fun runRestore(plan: RestorePlan, remove: Boolean, disable: Boolean, power: Boolean, languages: Boolean) = viewModelScope.launch {
         val steps = mutableListOf<suspend () -> ActionResult>()
         if (remove) plan.toRemove.forEach { a -> steps += { repo.apply(a, Action.REMOVE) } }
         if (disable) plan.toDisable.forEach { a -> steps += { repo.apply(a, Action.DISABLE) } }
+        if (languages) plan.languages.forEach { (a, tag) -> steps += { langRepo.set(a.pkg, tag) } }
         if (power) plan.power.forEach { (a, opts) ->
             opts.sortedBy { it.ordinal }.forEach { o -> steps += { powerRepo.apply(a.pkg, o, true) } }
         }
@@ -204,7 +247,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         a.bloat.safety in s.safetyFilter
                     Tab.ALL -> a.status != AppStatus.REMOVED && (!s.showSystemOnly || a.isSystem)
                     Tab.REMOVED -> a.status != AppStatus.INSTALLED
-                    Tab.POWER -> a.status != AppStatus.REMOVED && (s.powerIncludeSystem || !a.isSystem)
+                    Tab.POWER, Tab.LANGUAGE -> a.status != AppStatus.REMOVED && (s.powerIncludeSystem || !a.isSystem)
                 }
             }
             .filter { q.isEmpty() || it.label.lowercase().contains(q) || it.pkg.lowercase().contains(q) }

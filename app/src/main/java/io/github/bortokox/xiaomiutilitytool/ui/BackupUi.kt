@@ -27,13 +27,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.bortokox.xiaomiutilitytool.data.Language
 import io.github.bortokox.xiaomiutilitytool.data.RestorePlan
 
 @Composable
-fun RestoreDialog(plan: RestorePlan, onRestore: (Boolean, Boolean, Boolean) -> Unit, onDismiss: () -> Unit) {
+fun RestoreDialog(plan: RestorePlan, onRestore: (Boolean, Boolean, Boolean, Boolean) -> Unit, onDismiss: () -> Unit) {
     var remove by remember { mutableStateOf(plan.toRemove.isNotEmpty()) }
     var disable by remember { mutableStateOf(plan.toDisable.isNotEmpty()) }
     var power by remember { mutableStateOf(plan.power.isNotEmpty()) }
+    var langs by remember { mutableStateOf(plan.languages.isNotEmpty()) }
     val b = plan.backup
 
     AlertDialog(
@@ -66,6 +68,10 @@ fun RestoreDialog(plan: RestorePlan, onRestore: (Boolean, Boolean, Boolean) -> U
                     "Whitelist settings for ${plan.power.size} app(s)", power, plan.power.isNotEmpty(),
                     plan.power.map { (a, o) -> "${a.label}: " + o.sortedBy { it.ordinal }.joinToString { it.label } },
                 ) { power = it }
+                Section(
+                    "Language for ${plan.languages.size} app(s)", langs, plan.languages.isNotEmpty(),
+                    plan.languages.map { (a, t) -> "${a.label}: ${Language.describe(t)}" },
+                ) { langs = it }
                 Text(
                     "Only changes that differ from this phone's current state are listed.",
                     style = MaterialTheme.typography.labelSmall,
@@ -74,7 +80,7 @@ fun RestoreDialog(plan: RestorePlan, onRestore: (Boolean, Boolean, Boolean) -> U
             }
         },
         confirmButton = {
-            Button(onClick = { onRestore(remove, disable, power) }, enabled = remove || disable || power) {
+            Button(onClick = { onRestore(remove, disable, power, langs) }, enabled = remove || disable || power || langs) {
                 Text("Restore")
             }
         },

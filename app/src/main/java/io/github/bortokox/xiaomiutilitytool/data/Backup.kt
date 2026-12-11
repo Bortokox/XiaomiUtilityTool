@@ -14,7 +14,8 @@ import java.util.Locale
  *   "created": "2026-12-11T22:30:00", "device": "Xiaomi 23127PN0CC", "rom": "OS1.0.x.0.UNCCNXM",
  *   "removed":  ["com.miui.analytics", ...],
  *   "disabled": ["com.miui.video", ...],
- *   "power": { "com.tencent.mm": ["WHITELIST", "AUTOSTART", "NO_RESTRICTIONS", "LOCK_RECENTS"], ... }
+ *   "power": { "com.tencent.mm": ["WHITELIST", "AUTOSTART", "NO_RESTRICTIONS", "LOCK_RECENTS"], ... },
+ *   "languages": { "com.miui.weather2": "en-US", ... }      (per-app language, Android 13+)
  * }
  */
 data class Backup(
@@ -24,6 +25,7 @@ data class Backup(
     val removed: Set<String>,
     val disabled: Set<String>,
     val power: Map<String, Set<PowerOption>>,
+    val languages: Map<String, String> = emptyMap(),
 ) {
     fun toJson(): String = JSONObject().apply {
         put("format", FORMAT)
@@ -38,6 +40,7 @@ data class Backup(
                 put(pkg, JSONArray(opts.sortedBy { it.ordinal }.map { it.name }))
             }
         })
+        put("languages", JSONObject().apply { languages.toSortedMap().forEach { (p, t) -> put(p, t) } })
     }.toString(2)
 
     companion object {
@@ -47,7 +50,11 @@ data class Backup(
         private val ACCEPTED_FORMATS = setOf(FORMAT, "cn-debloater-backup")
         const val VERSION = 1
 
-        fun create(apps: List<AppItem>, power: Map<String, PowerStatus>): Backup {
+        fun create(
+            apps: List<AppItem>,
+            power: Map<String, PowerStatus>,
+            languages: Map<String, String> = emptyMap(),
+        ): Backup {
             val installed = apps.filter { it.status != AppStatus.REMOVED }.map { it.pkg }.toSet()
             val powerOpts = power.filterKeys { it in installed }.mapValues { (_, s) ->
                 buildSet {
@@ -64,6 +71,7 @@ data class Backup(
                 removed = apps.filter { it.status == AppStatus.REMOVED }.map { it.pkg }.toSet(),
                 disabled = apps.filter { it.status == AppStatus.DISABLED }.map { it.pkg }.toSet(),
                 power = powerOpts,
+                languages = languages.filter { (p, t) -> p in installed && t.isNotBlank() },
             )
         }
 
@@ -90,6 +98,11 @@ data class Backup(
                 removed = strings(o.optJSONArray("removed")),
                 disabled = strings(o.optJSONArray("disabled")),
                 power = power.filterValues { it.isNotEmpty() },
+                languages = buildMap {
+                    o.optJSONObject("languages")?.let { l ->
+                        l.keys().forEach { k -> l.optString(k).takeIf { it.isNotBlank() }?.let { put(k, it) } }
+                    }
+                },
             )
         }
     }
@@ -101,13 +114,19 @@ data class RestorePlan(
     val toRemove: List<AppItem>,
     val toDisable: List<AppItem>,
     val power: List<Pair<AppItem, Set<PowerOption>>>,
+    val languages: List<Pair<AppItem, String>>,
     /** Packages in the backup that don't exist on this device (or are protected). */
     val skipped: Int,
 ) {
-    val isEmpty get() = toRemove.isEmpty() && toDisable.isEmpty() && power.isEmpty()
+    val isEmpty get() = toRemove.isEmpty() && toDisable.isEmpty() && power.isEmpty() && languages.isEmpty()
 
     companion object {
-        fun build(backup: Backup, apps: List<AppItem>, power: Map<String, PowerStatus>): RestorePlan {
+        fun build(
+            backup: Backup,
+            apps: List<AppItem>,
+            power: Map<String, PowerStatus>,
+            locales: Map<String, String> = emptyMap(),
+        ): RestorePlan {
             val byPkg = apps.associateBy { it.pkg }
             var skipped = 0
             fun lookup(pkg: String): AppItem? =
@@ -132,7 +151,13 @@ data class RestorePlan(
                 }
                 if (missing.isEmpty()) null else item to missing
             }
-            return RestorePlan(backup, toRemove, toDisable, powerList, skipped)
+            val langList = backup.languages.mapNotNull { (pkg, tag) ->
+                val item = byPkg[pkg] ?: run { skipped++; return@mapNotNull null }
+                if (item.status == AppStatus.REMOVED || pkg in removing) return@mapNotNull null
+                if (locales[pkg]?.substringBefore(',').equals(tag.substringBefore(','), true)) null
+                else item to tag.substringBefore(',')
+            }
+            return RestorePlan(backup, toRemove, toDisable, powerList, langList, skipped)
         }
     }
 }

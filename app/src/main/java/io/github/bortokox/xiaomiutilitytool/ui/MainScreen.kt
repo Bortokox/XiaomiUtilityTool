@@ -94,6 +94,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
     var showHelp by rememberSaveable { mutableStateOf(false) }
     var pendingAction by remember { mutableStateOf<Action?>(null) }
     var showPowerDialog by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
 
     val backupLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -161,7 +162,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     enabled = !ui.running,
                     onClear = vm::clearSelection,
                     onAction = { pendingAction = it },
-                    onConfigure = { showPowerDialog = true },
+                    onConfigure = { if (ui.tab == Tab.LANGUAGE) showLanguageDialog = true else showPowerDialog = true },
                 )
             }
         },
@@ -176,7 +177,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                             val count = when (t) {
                                 Tab.REMOVED -> ui.apps.count { it.status != AppStatus.INSTALLED }
                                 Tab.BLOAT -> ui.apps.count { it.bloat != null && it.status == AppStatus.INSTALLED }
-                                Tab.ALL, Tab.POWER -> null
+                                Tab.ALL, Tab.POWER, Tab.LANGUAGE -> null
                             }
                             Tab(
                                 selected = ui.tab == t,
@@ -205,10 +206,22 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                                 when (ui.tab) {
                                     Tab.BLOAT -> "Nothing left to debloat for the selected safety levels."
                                     Tab.REMOVED -> "No removed or disabled apps."
-                                    Tab.ALL, Tab.POWER -> "No apps match."
+                                    Tab.ALL, Tab.POWER, Tab.LANGUAGE -> "No apps match."
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                             )
+                        }
+                        ui.tab == Tab.LANGUAGE && !vm.langRepo.supported -> Centered {
+                            Text("Per-app language needs Android 13 or newer (MIUI 14 / HyperOS).")
+                        }
+                        ui.tab == Tab.LANGUAGE -> Column(Modifier.fillMaxSize()) {
+                            if (ui.langLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                            LazyColumn(Modifier.fillMaxSize()) {
+                                items(visible, key = { it.pkg }) { app ->
+                                    LanguageRow(app, ui.appLocales[app.pkg], app.pkg in ui.selected) { vm.toggle(app.pkg) }
+                                    HorizontalDivider()
+                                }
+                            }
                         }
                         ui.tab == Tab.POWER -> Column(Modifier.fillMaxSize()) {
                             if (ui.powerLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -271,6 +284,15 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
         )
     }
 
+    if (showLanguageDialog) {
+        LanguageDialog(
+            pkgs = ui.selected.toList(),
+            repo = vm.langRepo,
+            onApply = { tag -> showLanguageDialog = false; vm.runSetLanguage(tag) },
+            onDismiss = { showLanguageDialog = false },
+        )
+    }
+
     if (showPowerDialog) {
         PowerDialog(
             count = ui.selected.size,
@@ -282,7 +304,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
     ui.restorePlan?.let { plan ->
         RestoreDialog(
             plan = plan,
-            onRestore = { r, d, p -> vm.runRestore(plan, r, d, p) },
+            onRestore = { r, d, p, l -> vm.runRestore(plan, r, d, p, l) },
             onDismiss = vm::dismissRestore,
         )
     }
@@ -327,7 +349,7 @@ private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
                     onClick = vm::toggleSystemOnly,
                     label = { Text("System apps only") },
                 )
-                Tab.POWER -> FilterChip(
+                Tab.POWER, Tab.LANGUAGE -> FilterChip(
                     selected = ui.powerIncludeSystem,
                     onClick = vm::togglePowerSystem,
                     label = { Text("Include system apps") },
@@ -337,7 +359,7 @@ private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
         }
         if (visible.isNotEmpty()) {
             TextButton(onClick = { vm.selectAll(visible) }, contentPadding = ButtonDefaults.TextButtonContentPadding) {
-                Text("Select all ${if (ui.tab == Tab.POWER) visible.size else visible.count { !it.isProtected }} shown")
+                Text("Select all ${if (ui.tab == Tab.POWER || ui.tab == Tab.LANGUAGE) visible.size else visible.count { !it.isProtected }} shown")
             }
         }
     }
@@ -419,7 +441,9 @@ private fun SelectionBar(
     BottomAppBar {
         TextButton(onClick = onClear) { Text("$count selected ✕") }
         Spacer(Modifier.weight(1f))
-        if (tab == Tab.POWER) {
+        if (tab == Tab.LANGUAGE) {
+            Button(onClick = onConfigure, enabled = enabled) { Text("Set language…") }
+        } else if (tab == Tab.POWER) {
             Button(onClick = onConfigure, enabled = enabled) { Text("Configure…") }
         } else if (tab == Tab.REMOVED) {
             Button(onClick = { onAction(Action.RESTORE) }, enabled = enabled) { Text("Restore") }
@@ -578,6 +602,9 @@ Select apps → Configure… → choose options → Enable (or Revert):
 • No battery restrictions = RUN_IN_BACKGROUND / RUN_ANY_IN_BACKGROUND allowed, standby bucket "active", and MIUI battery saver set to "No restrictions" (PowerKeeper)
 • Lock in Recents = MIUI ProcessManager locked-app list (same as the padlock in Recents)
 If a change fails, turn on "USB debugging (Security settings)" or use the ⚙ button on the app to open Xiaomi's own settings page.
+
+LANGUAGE TAB (Android 13+)
+Select apps → Set language… → pick a language (or System default to reset). Uses cmd locale set-app-locales, so it works for any app, even if its own settings have no language option. An app can only show languages it includes translations for; the dialog marks which languages the selected apps include.
 
 SAFETY
 • Stick to "Recommended" unless you know what a package does.
