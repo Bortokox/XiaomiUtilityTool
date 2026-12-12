@@ -13,6 +13,8 @@ import io.github.bortokox.xiaomiutilitytool.shell.ShizukuShell
 import io.github.bortokox.xiaomiutilitytool.translate.ApkSource
 import io.github.bortokox.xiaomiutilitytool.translate.ApkTextRewriter
 import io.github.bortokox.xiaomiutilitytool.translate.ApkTranslateRepository
+import io.github.bortokox.xiaomiutilitytool.translate.NotificationTranslatorService
+import io.github.bortokox.xiaomiutilitytool.translate.Phrasebook
 import io.github.bortokox.xiaomiutilitytool.translate.ScreenTranslatorService
 import io.github.bortokox.xiaomiutilitytool.translate.TranslatedApk
 import io.github.bortokox.xiaomiutilitytool.translate.TranslationEngine
@@ -27,6 +29,8 @@ data class TranslateState(
     val modelReady: Boolean? = null,
     val modelBusy: Boolean = false,
     val bubble: Boolean = true,
+    val notifHideOriginal: Boolean = false,
+    val phrases: Int = 0,
     val source: ApkSource? = null,
     val analysis: ApkTextRewriter.Analysis? = null,
     val busy: Boolean = false,
@@ -39,15 +43,23 @@ data class TranslateState(
 
 class TranslateViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = ApkTranslateRepository(app, android.os.Process.myUid() / 100000)
-    private val _state = MutableStateFlow(TranslateState(bubble = ScreenTranslatorService.bubbleEnabled(app)))
+    private val _state = MutableStateFlow(
+        TranslateState(bubble = ScreenTranslatorService.bubbleEnabled(app), notifHideOriginal = NotificationTranslatorService.hideOriginal(app))
+    )
     val state: StateFlow<TranslateState> = _state
     val target = TranslationEngine.target
     val serviceRunning = ScreenTranslatorService.running
+    val notifConnected = NotificationTranslatorService.connected
 
     private val component = ComponentName(app, ScreenTranslatorService::class.java).flattenToString()
+    private val notifComponent = ComponentName(app, NotificationTranslatorService::class.java).flattenToString()
 
     init {
         refresh()
+        viewModelScope.launch {
+            _state.update { it.copy(phrases = runCatching { Phrasebook.size }.getOrDefault(0)) }
+            runCatching { Phrasebook.refresh() }.onSuccess { n -> _state.update { it.copy(phrases = n) } }
+        }
     }
 
     fun refresh() = viewModelScope.launch {
@@ -106,6 +118,46 @@ class TranslateViewModel(app: Application) : AndroidViewModel(app) {
     fun setBubble(on: Boolean) {
         ScreenTranslatorService.setBubbleEnabled(getApplication(), on)
         _state.update { it.copy(bubble = on) }
+    }
+
+    // ---------------------------------------------------------------- notification translator
+
+    /** Grants notification access (and our own notification permission) with Shizuku. */
+    fun setNotificationTranslator(on: Boolean) = viewModelScope.launch {
+        if (ShizukuShell.state.value != io.github.bortokox.xiaomiutilitytool.shell.ShizukuState.READY) {
+            openNotificationAccessSettings(); return@launch
+        }
+        val pkg = getApplication<Application>().packageName
+        val cmd = if (on) {
+            (if (android.os.Build.VERSION.SDK_INT >= 33) "pm grant $pkg android.permission.POST_NOTIFICATIONS; " else "") +
+                "cmd notification allow_listener $notifComponent"
+        } else "cmd notification disallow_listener $notifComponent"
+        val r = ShizukuShell.exec(cmd)
+        if (!r.ok) {
+            _state.update { it.copy(message = str(R.string.tr_service_failed, r.output)) }
+            openNotificationAccessSettings()
+        }
+    }
+
+    fun openNotificationAccessSettings() {
+        val i = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { getApplication<Application>().startActivity(i) }
+    }
+
+    fun setHideOriginal(on: Boolean) {
+        NotificationTranslatorService.setHideOriginal(getApplication(), on)
+        _state.update { it.copy(notifHideOriginal = on) }
+    }
+
+    fun refreshPhrasebook() = viewModelScope.launch {
+        val r = runCatching { Phrasebook.refresh(force = true) }
+        _state.update {
+            it.copy(
+                phrases = r.getOrDefault(it.phrases),
+                message = r.exceptionOrNull()?.let { e -> str(R.string.list_download_failed, e.message ?: e.toString()) }
+                    ?: str(R.string.tr_phrasebook_updated, r.getOrDefault(0)),
+            )
+        }
     }
 
     // ---------------------------------------------------------------- APK translator

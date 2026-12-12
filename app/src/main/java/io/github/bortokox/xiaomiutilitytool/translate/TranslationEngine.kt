@@ -96,8 +96,9 @@ object TranslationEngine {
             val tr = translator()
             val out = HashMap<String, String>()
             val list = pieces.distinct()
+            val target = _target.value
             list.forEachIndexed { i, p ->
-                val hit = synchronized(cache) { cache[p] }
+                val hit = Phrasebook.lookup(p, target) ?: synchronized(cache) { cache[p] }
                 val t = hit ?: runCatching { tr.translate(p).await() }.getOrNull()?.also { r -> synchronized(cache) { cache[p] = r } }
                 if (!t.isNullOrBlank()) out[p] = t
                 if (i % 10 == 0 || i == list.size - 1) onProgress(i + 1, list.size)

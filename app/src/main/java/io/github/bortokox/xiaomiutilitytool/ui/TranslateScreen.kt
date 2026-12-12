@@ -61,10 +61,12 @@ fun TranslateScreen(ui: UiState, main: MainViewModel, shizuku: ShizukuState) {
     val s by vm.state.collectAsState()
     val target by vm.target.collectAsState()
     val running by vm.serviceRunning.collectAsState()
+    val notifOn by vm.notifConnected.collectAsState()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
         LanguageCard(s, target, vm)
         ScreenCard(s, running, vm)
+        NotificationCard(s, notifOn, vm)
         ApkCard(ui, s, target, vm, main, shizuku)
         Spacer(Modifier.size(24.dp))
     }
@@ -113,6 +115,10 @@ private fun LanguageCard(s: TranslateState, target: String, vm: TranslateViewMod
             else if (s.modelReady == false) TextButton(onClick = vm::downloadModel) { Text(str(R.string.update_download)) }
             else if (s.modelReady == true) TextButton(onClick = vm::deleteModels) { Text(str(R.string.tr_delete_models)) }
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(str(R.string.tr_phrasebook, s.phrases), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = vm::refreshPhrasebook) { Text(str(R.string.tools_update_list)) }
+        }
     }
 }
 
@@ -135,6 +141,28 @@ private fun ScreenCard(s: TranslateState, running: Boolean, vm: TranslateViewMod
         }
         TextButton(onClick = vm::openAccessibilitySettings) { Text(str(R.string.tr_open_a11y)) }
         Text(str(R.string.tr_screen_notes), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun NotificationCard(s: TranslateState, on: Boolean, vm: TranslateViewModel) {
+    Section(str(R.string.nt_title), str(R.string.nt_desc)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                str(if (on) R.string.tr_screen_on else R.string.tr_screen_off),
+                Modifier.weight(1f),
+                fontWeight = FontWeight.Medium,
+                color = if (on) Color(0xFF2E7D32) else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (on) OutlinedButton(onClick = { vm.setNotificationTranslator(false) }) { Text(str(R.string.tr_turn_off)) }
+            else Button(onClick = { vm.setNotificationTranslator(true) }) { Text(str(R.string.tr_turn_on)) }
+        }
+        Row(Modifier.fillMaxWidth().clickable { vm.setHideOriginal(!s.notifHideOriginal) }, verticalAlignment = Alignment.CenterVertically) {
+            Text(str(R.string.nt_hide_original), Modifier.weight(1f))
+            Switch(checked = s.notifHideOriginal, onCheckedChange = vm::setHideOriginal)
+        }
+        TextButton(onClick = vm::openNotificationAccessSettings) { Text(str(R.string.nt_open_settings)) }
+        Text(str(R.string.nt_notes), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
