@@ -95,6 +95,10 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
     var pendingAction by remember { mutableStateOf<Action?>(null) }
     var showPowerDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showPermDialog by remember { mutableStateOf(false) }
+    val installLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris -> if (uris.isNotEmpty()) vm.prepareInstall(uris) }
 
     val backupLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -125,6 +129,12 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     }
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "More") }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Install APK / APKS / XAPK…") },
+                            enabled = !ui.running,
+                            onClick = { menuOpen = false; installLauncher.launch(arrayOf("*/*")) },
+                        )
+                        HorizontalDivider()
                         DropdownMenuItem(
                             text = { Text("Back up app list…") },
                             enabled = shizuku == ShizukuState.READY && !ui.running && ui.apps.isNotEmpty(),
@@ -162,7 +172,13 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     enabled = !ui.running,
                     onClear = vm::clearSelection,
                     onAction = { pendingAction = it },
-                    onConfigure = { if (ui.tab == Tab.LANGUAGE) showLanguageDialog = true else showPowerDialog = true },
+                    onConfigure = {
+                        when (ui.tab) {
+                            Tab.LANGUAGE -> showLanguageDialog = true
+                            Tab.PERMS -> showPermDialog = true
+                            else -> showPowerDialog = true
+                        }
+                    },
                 )
             }
         },
@@ -177,7 +193,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                             val count = when (t) {
                                 Tab.REMOVED -> ui.apps.count { it.status != AppStatus.INSTALLED }
                                 Tab.BLOAT -> ui.apps.count { it.bloat != null && it.status == AppStatus.INSTALLED }
-                                Tab.ALL, Tab.POWER, Tab.LANGUAGE -> null
+                                Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS -> null
                             }
                             Tab(
                                 selected = ui.tab == t,
@@ -206,13 +222,22 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                                 when (ui.tab) {
                                     Tab.BLOAT -> "Nothing left to debloat for the selected safety levels."
                                     Tab.REMOVED -> "No removed or disabled apps."
-                                    Tab.ALL, Tab.POWER, Tab.LANGUAGE -> "No apps match."
+                                    Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS -> "No apps match."
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
                         ui.tab == Tab.LANGUAGE && !vm.langRepo.supported -> Centered {
                             Text("Per-app language needs Android 13 or newer (MIUI 14 / HyperOS).")
+                        }
+                        ui.tab == Tab.PERMS -> Column(Modifier.fillMaxSize()) {
+                            if (ui.permsLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                            LazyColumn(Modifier.fillMaxSize()) {
+                                items(visible, key = { it.pkg }) { app ->
+                                    PermRow(app, ui.perms[app.pkg], app.pkg in ui.selected) { vm.toggle(app.pkg) }
+                                    HorizontalDivider()
+                                }
+                            }
                         }
                         ui.tab == Tab.LANGUAGE -> Column(Modifier.fillMaxSize()) {
                             if (ui.langLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -284,6 +309,23 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
         )
     }
 
+    if (showPermDialog) {
+        PermDialog(
+            count = ui.selected.size,
+            onApply = { c -> showPermDialog = false; vm.runPerms(c) },
+            onDismiss = { showPermDialog = false },
+        )
+    }
+
+    ui.installPlan?.let { plan ->
+        InstallDialog(
+            plan = plan,
+            canInstall = shizuku == ShizukuState.READY,
+            onInstall = { d, g -> vm.runInstall(plan, d, g) },
+            onDismiss = vm::cancelInstall,
+        )
+    }
+
     if (showLanguageDialog) {
         LanguageDialog(
             pkgs = ui.selected.toList(),
@@ -349,7 +391,7 @@ private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
                     onClick = vm::toggleSystemOnly,
                     label = { Text("System apps only") },
                 )
-                Tab.POWER, Tab.LANGUAGE -> FilterChip(
+                Tab.POWER, Tab.LANGUAGE, Tab.PERMS -> FilterChip(
                     selected = ui.powerIncludeSystem,
                     onClick = vm::togglePowerSystem,
                     label = { Text("Include system apps") },
@@ -359,7 +401,7 @@ private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
         }
         if (visible.isNotEmpty()) {
             TextButton(onClick = { vm.selectAll(visible) }, contentPadding = ButtonDefaults.TextButtonContentPadding) {
-                Text("Select all ${if (ui.tab == Tab.POWER || ui.tab == Tab.LANGUAGE) visible.size else visible.count { !it.isProtected }} shown")
+                Text("Select all ${if (ui.tab in setOf(Tab.POWER, Tab.LANGUAGE, Tab.PERMS)) visible.size else visible.count { !it.isProtected }} shown")
             }
         }
     }
@@ -441,7 +483,9 @@ private fun SelectionBar(
     BottomAppBar {
         TextButton(onClick = onClear) { Text("$count selected ✕") }
         Spacer(Modifier.weight(1f))
-        if (tab == Tab.LANGUAGE) {
+        if (tab == Tab.PERMS) {
+            Button(onClick = onConfigure, enabled = enabled) { Text("Permissions…") }
+        } else if (tab == Tab.LANGUAGE) {
             Button(onClick = onConfigure, enabled = enabled) { Text("Set language…") }
         } else if (tab == Tab.POWER) {
             Button(onClick = onConfigure, enabled = enabled) { Text("Configure…") }
@@ -605,6 +649,12 @@ If a change fails, turn on "USB debugging (Security settings)" or use the ⚙ bu
 
 LANGUAGE TAB (Android 13+)
 Select apps → Set language… → pick a language (or System default to reset). Uses cmd locale set-app-locales, so it works for any app, even if its own settings have no language option. An app can only show languages it includes translations for; the dialog marks which languages the selected apps include.
+
+PERMISSIONS TAB
+Select apps → Permissions… → Allow / Deny per group, or "Deny sensitive" for a quick privacy lockdown (location, camera, mic, contacts, phone, SMS, call log, calendar, files, sensors, clipboard, MIUI pop-ups and lock screen). Uses pm grant / pm revoke and app-ops.
+
+INSTALL APK (menu)
+Installs .apk, split bundles (.apks, .xapk, zip of APKs, incl. XAPK OBB data) through Shizuku, skipping MIUI's installer and security scan. You can also open APK files with Xiaomi Utility Tool from a file manager. If it fails with USER_RESTRICTED, turn on "Install via USB" in Developer options.
 
 SAFETY
 • Stick to "Recommended" unless you know what a package does.

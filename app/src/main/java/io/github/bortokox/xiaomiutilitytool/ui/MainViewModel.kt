@@ -9,7 +9,13 @@ import io.github.bortokox.xiaomiutilitytool.data.ActionResult
 import io.github.bortokox.xiaomiutilitytool.data.AppItem
 import io.github.bortokox.xiaomiutilitytool.data.AppRepository
 import io.github.bortokox.xiaomiutilitytool.data.AppStatus
+import io.github.bortokox.xiaomiutilitytool.data.ApkInstaller
 import io.github.bortokox.xiaomiutilitytool.data.Backup
+import io.github.bortokox.xiaomiutilitytool.data.InstallPlan
+import io.github.bortokox.xiaomiutilitytool.data.PermChange
+import io.github.bortokox.xiaomiutilitytool.data.PermGroup
+import io.github.bortokox.xiaomiutilitytool.data.PermState
+import io.github.bortokox.xiaomiutilitytool.data.PermissionRepository
 import io.github.bortokox.xiaomiutilitytool.data.LanguageRepository
 import io.github.bortokox.xiaomiutilitytool.data.RestorePlan
 import io.github.bortokox.xiaomiutilitytool.data.PowerOption
@@ -25,7 +31,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Tab(val title: String) { BLOAT("Bloatware"), ALL("All apps"), REMOVED("Removed"), POWER("Whitelist"), LANGUAGE("Language") }
+enum class Tab(val title: String) { BLOAT("Bloatware"), ALL("All apps"), REMOVED("Removed"), POWER("Whitelist"), LANGUAGE("Language"), PERMS("Permissions") }
 
 data class UiState(
     val apps: List<AppItem> = emptyList(),
@@ -45,6 +51,9 @@ data class UiState(
     /** pkg -> "" (system default) or BCP-47 tags. */
     val appLocales: Map<String, String> = emptyMap(),
     val langLoading: Boolean = false,
+    val perms: Map<String, Map<PermGroup, PermState>> = emptyMap(),
+    val permsLoading: Boolean = false,
+    val installPlan: InstallPlan? = null,
     val restorePlan: RestorePlan? = null,
     val message: String? = null,
 )
@@ -53,6 +62,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val repo = AppRepository(app)
     val powerRepo = PowerRepository(repo.userId)
     val langRepo = LanguageRepository(app, repo.userId)
+    val permRepo = PermissionRepository(app, repo.userId)
+    private val installer = ApkInstaller(app, repo.userId)
 
     private val _ui = MutableStateFlow(UiState())
     val ui: StateFlow<UiState> = _ui
@@ -75,6 +86,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 if (_ui.value.tab == Tab.POWER) loadPower()
                 if (_ui.value.tab == Tab.LANGUAGE) loadLanguages()
+                if (_ui.value.tab == Tab.PERMS) loadPerms()
             }
             .onFailure { t -> _ui.update { it.copy(loading = false, error = t.message ?: t.toString()) } }
     }
@@ -83,12 +95,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _ui.update { it.copy(tab = t, selected = emptySet()) }
         if (t == Tab.POWER) loadPower()
         if (t == Tab.LANGUAGE) loadLanguages()
+        if (t == Tab.PERMS) loadPerms()
     }
 
     /** "Include system apps" chip, shared by the Whitelist and Language tabs. */
     fun togglePowerSystem() {
         _ui.update { it.copy(powerIncludeSystem = !it.powerIncludeSystem, selected = emptySet()) }
-        if (_ui.value.tab == Tab.LANGUAGE) loadLanguages() else loadPower()
+        when (_ui.value.tab) {
+            Tab.LANGUAGE -> loadLanguages()
+            Tab.PERMS -> loadPerms()
+            else -> loadPower()
+        }
     }
 
     fun loadLanguages() = viewModelScope.launch {
@@ -99,6 +116,54 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         runCatching { langRepo.load(pkgs) }
             .onSuccess { m -> _ui.update { it.copy(appLocales = it.appLocales + m, langLoading = false) } }
             .onFailure { t -> _ui.update { it.copy(langLoading = false, error = t.message ?: t.toString()) } }
+    }
+
+    // ---------------- Permissions ----------------
+
+    fun loadPerms() = viewModelScope.launch {
+        val pkgs = powerCandidates(_ui.value).map { it.pkg }
+        if (pkgs.isEmpty()) return@launch
+        _ui.update { it.copy(permsLoading = true) }
+        runCatching { permRepo.load(pkgs) }
+            .onSuccess { m -> _ui.update { it.copy(perms = it.perms + m, permsLoading = false) } }
+            .onFailure { t -> _ui.update { it.copy(permsLoading = false, error = t.message ?: t.toString()) } }
+    }
+
+    fun runPerms(changes: Map<PermGroup, PermChange>) = viewModelScope.launch {
+        val pkgs = _ui.value.selected.toList()
+        if (pkgs.isEmpty() || changes.values.all { it == PermChange.KEEP }) return@launch
+        _ui.update { it.copy(running = true, progress = 0 to pkgs.size) }
+        val results = mutableListOf<ActionResult>()
+        pkgs.forEachIndexed { i, p ->
+            results += permRepo.apply(p, changes)
+            _ui.update { it.copy(progress = (i + 1) to pkgs.size) }
+        }
+        _ui.update { it.copy(running = false, progress = null, selected = emptySet(), lastResults = results) }
+        loadPerms()
+    }
+
+    // ---------------- APK installer ----------------
+
+    fun prepareInstall(uris: List<android.net.Uri>) = viewModelScope.launch {
+        _ui.update { it.copy(running = true) }
+        runCatching { installer.prepare(uris) }
+            .onSuccess { plan -> _ui.update { it.copy(running = false, installPlan = plan) } }
+            .onFailure { t ->
+                installer.cleanup()
+                _ui.update { it.copy(running = false, message = "Can't install: ${t.message ?: t}") }
+            }
+    }
+
+    fun cancelInstall() {
+        installer.cleanup()
+        _ui.update { it.copy(installPlan = null) }
+    }
+
+    fun runInstall(plan: InstallPlan, allowDowngrade: Boolean, grantAll: Boolean) = viewModelScope.launch {
+        _ui.update { it.copy(installPlan = null, running = true) }
+        val result = installer.install(plan, allowDowngrade, grantAll)
+        _ui.update { it.copy(running = false, lastResults = listOf(result)) }
+        reload()
     }
 
     /** [tag] null = reset to the system language. */
@@ -163,7 +228,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun clearSelection() = _ui.update { it.copy(selected = emptySet()) }
     fun selectAll(items: List<AppItem>) = _ui.update {
-        val pick = if (it.tab == Tab.POWER || it.tab == Tab.LANGUAGE) items else items.filter { a -> !a.isProtected }
+        val pick = if (it.tab in setOf(Tab.POWER, Tab.LANGUAGE, Tab.PERMS)) items else items.filter { a -> !a.isProtected }
         it.copy(selected = it.selected + pick.map { a -> a.pkg })
     }
     fun dismissResults() = _ui.update { it.copy(lastResults = null) }
@@ -247,7 +312,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         a.bloat.safety in s.safetyFilter
                     Tab.ALL -> a.status != AppStatus.REMOVED && (!s.showSystemOnly || a.isSystem)
                     Tab.REMOVED -> a.status != AppStatus.INSTALLED
-                    Tab.POWER, Tab.LANGUAGE -> a.status != AppStatus.REMOVED && (s.powerIncludeSystem || !a.isSystem)
+                    Tab.POWER, Tab.LANGUAGE, Tab.PERMS -> a.status != AppStatus.REMOVED && (s.powerIncludeSystem || !a.isSystem)
                 }
             }
             .filter { q.isEmpty() || it.label.lowercase().contains(q) || it.pkg.lowercase().contains(q) }

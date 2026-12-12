@@ -177,8 +177,9 @@ object ShizukuShell {
 
     private fun runRemoteProcess(command: String): ShellProtocol.Result = try {
         val m = newProcessMethod ?: error("newProcess unavailable")
-        // 2>&1 merges stderr so one reader is enough and the pipe can't deadlock.
-        val p = m.invoke(null, arrayOf("sh", "-c", "$command 2>&1"), null, null) as Process
+        // Group the whole script so stderr of every command is merged (not just the last one);
+        // one reader is then enough and the pipe can't deadlock.
+        val p = m.invoke(null, arrayOf("sh", "-c", "{ $command\n} 2>&1"), null, null) as Process
         val out = p.inputStream.bufferedReader().use { it.readText() }
         val code = p.waitFor()
         runCatching { p.destroy() }

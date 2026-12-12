@@ -10,6 +10,8 @@ An Android app that uses **Shizuku** to debloat **Chinese (CN) MIUI / HyperOS** 
 - **Protected list**: about 30 packages that can cause boot loops are locked (SystemUI, Settings, launcher, Security Center, package installer, Shizuku…).
 - Batch actions, a warning before risky selections, and a result report for each package.
 - **Language tab** (Android 13+): set the language of any installed app independently of the system language, or reset it to the system default. The picker shows which languages the selected apps actually include translations for.
+- **Permissions tab**: see which sensitive permissions each app holds, and allow or deny them for many apps at once. **Deny sensitive** locks down location, camera, microphone, contacts, phone, SMS, call log, calendar, files, sensors, clipboard reading and MIUI's background pop-ups / lock-screen display in one tap.
+- **APK installer** (menu, or "Open with" from a file manager): installs `.apk`, split bundles (`.apks`, `.xapk`, zip of APKs, including XAPK OBB data) through Shizuku, skipping MIUI's installer, security scan and timers.
 - **Back up / Restore app list** (menu): saves removed and disabled apps plus Whitelist-tab settings and app languages to a JSON file. Restore shows a preview of only what differs, then re-applies it. Use it after a factory reset, after an OTA update that brings bloat back, or on a second phone.
 - **Copy ADB restore script** (menu): a script you can run with `adb shell` to recover from a PC.
 
@@ -24,6 +26,8 @@ An Android app that uses **Shizuku** to debloat **Chinese (CN) MIUI / HyperOS** 
 | Autostart | `cmd appops set <pkg> 10008 allow` (MIUI's Autostart op) |
 | Lock in Recents | MIUI `ProcessManager.updateApplicationLockedState` via Shizuku (persisted in `settings system locked_apps`) |
 | App language | `cmd locale set-app-locales <pkg> --user 0 --locales <tag>` (no `--locales` = reset) |
+| Permissions | `pm grant` / `pm revoke`, `cmd appops set <pkg> READ_CLIPBOARD`, MIUI ops `10021` (background pop-ups) and `10020` (lock screen) |
+| Install APK | `pm install-create` → `pm install-write` (each split) → `pm install-commit` |
 | No restrictions | `appops RUN_IN_BACKGROUND/RUN_ANY_IN_BACKGROUND allow`, `am set-standby-bucket active`, MIUI PowerKeeper `bgControl=noRestrict` |
 
 Removed apps are uninstalled **for your user only**. The APK stays on `/system`, so the change can be undone in the app, and a factory reset brings everything back.
@@ -39,6 +43,28 @@ Removed apps are uninstalled **for your user only**. The APK stays on `/system`,
 - Start with **Recommended** only.
 - Install a replacement keyboard, browser or launcher before you remove the stock one.
 - Don't remove `com.xiaomi.xmsf` (Mi Push). On CN ROMs most apps send notifications through it.
+
+## Download
+
+Every push to `main` / `develop` builds the APK with GitHub Actions: open the **Actions** tab, pick the run, and download the APK from **Artifacts**. Pushing a tag like `v1.7` also publishes a **Release** with the APK attached.
+
+### Release signing
+
+Android only installs an update over an app signed with the same key. Without a key, CI signs every build with a temporary debug key, so each build has to be installed fresh. To get updatable builds, create a keystore once and add it as repository secrets (**Settings → Secrets and variables → Actions**):
+
+```
+keytool -genkeypair -keystore release.jks -alias xut -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 release.jks   # paste the output into SIGNING_KEYSTORE_BASE64
+```
+
+| Secret | Value |
+|---|---|
+| `SIGNING_KEYSTORE_BASE64` | base64 of `release.jks` |
+| `SIGNING_STORE_PASSWORD` | keystore password |
+| `SIGNING_KEY_ALIAS` | `xut` (or the alias you chose) |
+| `SIGNING_KEY_PASSWORD` | key password |
+
+Keep `release.jks` and its passwords safe: losing them means users must uninstall to update.
 
 ## Build
 ```
