@@ -12,9 +12,13 @@ android {
         applicationId = "io.github.bortokox.xiaomiutilitytool"
         minSdk = 26
         targetSdk = 34
-        versionCode = 10
-        versionName = "1.9"
+        versionCode = 11
+        versionName = "2.0"
+        // Xiaomi phones are ARM; ML Kit's translator library is ~15 MB per ABI.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
+    // Store native libraries compressed: a much smaller download, extracted once on install.
+    packaging { jniLibs { useLegacyPackaging = true } }
 
     // Release signing from environment variables (set by CI from GitHub secrets).
     // Without them the release build is signed with the debug key so it still installs.
@@ -62,4 +66,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.6")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    // On-device translation (models are downloaded on first use)
+    implementation("com.google.mlkit:translate:17.0.3")
+    // APK signing for the APK translator
+    implementation("com.android.tools.build:apksig:9.5.3")
+    testImplementation("junit:junit:4.13.2")
 }

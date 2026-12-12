@@ -6,3 +6,9 @@
     private static rikka.shizuku.ShizukuRemoteProcess newProcess(java.lang.String[], java.lang.String[], java.lang.String);
 }
 -keep class rikka.shizuku.ShizukuRemoteProcess { *; }
+
+# apksig encodes/decodes ASN.1 (certificates, v1 signatures) by reflecting over annotated
+# fields, so its classes, fields and annotations must survive shrinking.
+-keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-keep class com.android.apksig.** { *; }
+-dontwarn com.android.apksig.**

@@ -66,7 +66,7 @@ fun ToolsScreen(ui: UiState, vm: MainViewModel) {
 }
 
 @Composable
-private fun Section(title: String, subtitle: String? = null, content: @Composable () -> Unit) {
+internal fun Section(title: String, subtitle: String? = null, content: @Composable () -> Unit) {
     Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Column(Modifier.padding(14.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
@@ -119,7 +119,7 @@ private fun DefaultAppsCard(ui: UiState, vm: MainViewModel) {
 }
 
 @Composable
-private fun Picker(title: String, current: String, choices: List<AppChoice>, onPick: (AppChoice) -> Unit) {
+internal fun Picker(title: String, current: String, choices: List<AppChoice>, onPick: (AppChoice) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().padding(vertical = 4.dp),
