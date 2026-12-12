@@ -167,7 +167,9 @@ class ApkInstaller(private val context: Context, private val userId: Int) {
             append("SID=\$(pm install-create $flags --user $userId -S ${plan.totalSize} | sed -n 's/.*\\[\\([0-9]*\\)\\].*/\\1/p'); ")
             append("[ -n \"\$SID\" ] || { echo 'Failure [could not create install session]'; exit 1; }; ")
             plan.apks.forEachIndexed { i, f ->
-                append("pm install-write -S ${f.length()} \$SID $i.apk '${f.path}' || { pm install-abandon \$SID; exit 1; }; ")
+                // Stream the file through stdin: on Android 14+/HyperOS, system_server may not open
+                // files on shared storage itself (SELinux "fuse" denial), but the shell can read them.
+                append("cat '${f.path}' | pm install-write -S ${f.length()} \$SID $i.apk - || { pm install-abandon \$SID; exit 1; }; ")
             }
             append("pm install-commit \$SID")
         }
