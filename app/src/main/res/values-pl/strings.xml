@@ -527,4 +527,9 @@
     <string name="imp_unknown_system">Nieznany komponent systemu spoza sprawdzonej listy. Usunięcie może zepsuć funkcje lub ekrany ustawień. Wyszukaj nazwę pakietu przed usunięciem.</string>
     <string name="imp_user_app">Aplikacja zainstalowana przez Ciebie: usunięcie działa jak odinstalowanie. Nic innego w telefonie od niej nie zależy.</string>
     <string name="confirm_effects">Co to spowoduje:</string>
+    <string name="banner_tagline">Spraw, by chiński Xiaomi działał jak globalny: usuń bloatware, kontroluj aplikacje, tłumacz i napraw usługi Google. Bez roota.</string>
+    <string name="banner_debloat">Debloat</string>
+    <string name="banner_control">Kontrola</string>
+    <string name="banner_translate">Tłumacz</string>
+    <string name="banner_global">ROM globalny</string>
 </resources>

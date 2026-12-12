@@ -56,6 +56,7 @@ fun ToolsScreen(ui: UiState, vm: MainViewModel) {
     val t = ui.tools
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
         if (t.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        AppBanner(Modifier.padding(vertical = 6.dp))
         AboutCard(ui, vm)
         UpdateWatchCard(ui, vm)
         AutoBackupCard(ui, vm)

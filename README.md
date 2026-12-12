@@ -1,3 +1,5 @@
+![Xiaomi Utility Tool](docs/banner.png)
+
 # Xiaomi Utility Tool
 
 An Android app that uses **Shizuku** to debloat **Chinese (CN) MIUI / HyperOS** ROMs on Xiaomi, Redmi and POCO phones. You don't need root or a PC.

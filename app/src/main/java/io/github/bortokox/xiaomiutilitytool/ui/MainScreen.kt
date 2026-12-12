@@ -726,6 +726,7 @@ private fun ShizukuSetup(state: ShizukuState, ctx: Context, onHelp: () -> Unit) 
         Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        AppBanner()
         Card {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Shizuku", style = MaterialTheme.typography.titleLarge)

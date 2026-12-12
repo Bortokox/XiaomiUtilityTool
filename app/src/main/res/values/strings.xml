@@ -527,4 +527,9 @@
     <string name="imp_unknown_system">Unknown system component, not in the checked list. Removing it may break features or settings screens. Search the package name before removing it.</string>
     <string name="imp_user_app">An app you installed: removing it is like uninstalling. Nothing else on the phone depends on it.</string>
     <string name="confirm_effects">What this will cause:</string>
+    <string name="banner_tagline">Make a China Xiaomi phone feel global: remove bloat, control apps, translate and fix Google services. No root.</string>
+    <string name="banner_debloat">Debloat</string>
+    <string name="banner_control">Control</string>
+    <string name="banner_translate">Translate</string>
+    <string name="banner_global">Global ROM</string>
 </resources>
