@@ -91,6 +91,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -117,6 +119,8 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
 
     var menuOpen by remember { mutableStateOf(false) }
     var showHelp by rememberSaveable { mutableStateOf(false) }
+    var showLanguage by rememberSaveable { mutableStateOf(false) }
+    var infoApp by remember { mutableStateOf<AppItem?>(null) }
     var pendingAction by remember { mutableStateOf<Action?>(null) }
     var showPowerDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
@@ -182,6 +186,11 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                                 menuOpen = false
                                 copy(ctx, vm.restoreScriptForRemoved())
                             },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.menu_language)) },
+                            leadingIcon = { Icon(Icons.Default.Language, null) },
+                            onClick = { menuOpen = false; showLanguage = true },
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.menu_help)) },
@@ -329,7 +338,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                         }
                         else -> LazyColumn(Modifier.fillMaxSize()) {
                             items(visible, key = { it.pkg }) { app ->
-                                AppRow(app, app.pkg in ui.selected) { vm.toggle(app.pkg) }
+                                AppRow(app, app.pkg in ui.selected, onInfo = { infoApp = app }) { vm.toggle(app.pkg) }
                                 HorizontalDivider()
                             }
                         }
@@ -348,6 +357,9 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
             onDismiss = { pendingAction = null },
         )
     }
+
+    if (showLanguage) AppLanguageDialog { showLanguage = false }
+    infoApp?.let { AppInfoDialog(it) { infoApp = null } }
 
     ui.lastResults?.let { results ->
         AlertDialog(
@@ -535,7 +547,7 @@ private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
 }
 
 @Composable
-private fun AppRow(app: AppItem, selected: Boolean, onToggle: () -> Unit) {
+private fun AppRow(app: AppItem, selected: Boolean, onInfo: () -> Unit, onToggle: () -> Unit) {
     val enabled = !app.isProtected
     Row(
         Modifier
@@ -583,6 +595,18 @@ private fun AppRow(app: AppItem, selected: Boolean, onToggle: () -> Unit) {
             desc?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            if (!app.isProtected) {
+                Text(
+                    stringResource(R.string.if_removed_fmt, removalImpact(app)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = impactColor(app),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        IconButton(onClick = onInfo) {
+            Icon(Icons.Outlined.Info, stringResource(R.string.cd_app_info), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -663,14 +687,24 @@ private fun ConfirmDialog(action: Action, targets: List<AppItem>, onConfirm: () 
                                 style = MaterialTheme.typography.bodySmall,
                             )
                             risky.forEach {
-                                Text("• ${it.label} (${it.pkg})", style = MaterialTheme.typography.bodySmall)
+                                Text("• ${it.label} (${it.pkg})", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                                if (action != Action.RESTORE && action != Action.UNFREEZE) {
+                                    Text(removalImpact(it), style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.padding(start = 12.dp, bottom = 4.dp))
+                                }
                             }
                         }
                     }
                 }
                 Spacer(Modifier.size(12.dp))
+                val explain = action != Action.RESTORE && action != Action.UNFREEZE
+                if (explain) Text(stringResource(R.string.confirm_effects), style = MaterialTheme.typography.labelLarge)
                 targets.filter { it !in risky }.forEach {
-                    Text("• ${it.label}", style = MaterialTheme.typography.bodySmall)
+                    Text("• ${it.label}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                    if (explain) {
+                        Text(removalImpact(it), style = MaterialTheme.typography.bodySmall, color = impactColor(it),
+                            modifier = Modifier.padding(start = 12.dp, bottom = 4.dp))
+                    }
                 }
             }
         },

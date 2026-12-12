@@ -18,6 +18,8 @@ Install APK, backup/restore and help are in the ⋮ menu. Translate works even b
 - **All apps tab**: remove or disable any other app, with a search box.
 - **Removed tab**: restore anything you removed or disabled.
 - **Whitelist tab**: pick apps and turn on **battery optimization whitelist**, **Autostart** and **No battery restrictions** and **Lock in Recents** in one go (or revert). Each app shows its current state. A ⚙ shortcut opens Xiaomi's own battery saver, Autostart and app info pages.
+- **What removing does**: every one of the 90 known apps has a description and an "If removed: …" note (English and Polish), colour-coded by risk. ⓘ opens details, safety level and how to undo; apps outside the list get a general note (installed app vs. unknown system component, with a web search shortcut). The removal confirmation lists the effect of each selected app. Descriptions live in `bloatlist.json` (fields `description_pl`, `impact`, `impact_pl`), bundled in the APK and updated online.
+- **App language**: ⋮ → Language · Język switches the interface between English, Polish and the phone's language (Android 13+ uses the system per-app language). Phones with a Chinese system language get English.
 - **Protected list**: about 30 packages that can cause boot loops are locked (SystemUI, Settings, launcher, Security Center, package installer, Shizuku…).
 - Batch actions, a warning before risky selections, and a result report for each package.
 - **Language tab** (Android 13+): set the language of any installed app independently of the system language, or reset it to the system default. The picker shows which languages the selected apps actually include translations for.

@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -88,6 +89,13 @@ private fun AboutCard(ui: UiState, vm: MainViewModel) {
             Button(onClick = { vm.checkUpdate() }) { Text(str(R.string.tools_check_updates)) }
             OutlinedButton(onClick = { vm.refreshBloatList() }) { Text(str(R.string.tools_update_list)) }
         }
+        var showLang by remember { mutableStateOf(false) }
+        OutlinedButton(onClick = { showLang = true }) {
+            Icon(androidx.compose.material.icons.Icons.Default.Language, null)
+            Spacer(Modifier.size(6.dp))
+            Text(str(R.string.menu_language))
+        }
+        if (showLang) AppLanguageDialog { showLang = false }
     }
 }
 

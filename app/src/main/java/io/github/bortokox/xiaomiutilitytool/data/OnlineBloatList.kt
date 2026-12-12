@@ -39,27 +39,12 @@ class OnlineBloatList(private val context: Context) {
     }
 
     private fun install(text: String): Int {
-        val o = JSONObject(text)
-        require(o.optString("format") == FORMAT) { "Not a bloat list" }
-        val pkgRe = Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$")
-        val arr = o.getJSONArray("entries")
-        val entries = (0 until arr.length()).mapNotNull { i ->
-            val e = arr.getJSONObject(i)
-            val pkg = e.optString("pkg")
-            val cat = Category.entries.firstOrNull { it.name == e.optString("category") }
-            val safety = Safety.entries.firstOrNull { it.name == e.optString("safety") }
-            if (!pkgRe.matches(pkg) || cat == null || safety == null) null
-            else BloatEntry(pkg, e.optString("name", pkg), e.optString("description"), cat, safety)
-        }
-        val prot = o.optJSONArray("protected")?.let { a ->
-            (0 until a.length()).map { a.getString(it) }.filter { pkgRe.matches(it) }.toSet()
-        }.orEmpty()
+        val (entries, prot) = BloatList.parse(text)
         BloatList.applyRemote(entries, prot)
         return entries.size
     }
 
     companion object {
-        const val FORMAT = "xiaomi-utility-tool-bloatlist"
         const val URL_LIST = "https://raw.githubusercontent.com/Bortokox/XiaomiUtilityTool/main/bloatlist.json"
     }
 }

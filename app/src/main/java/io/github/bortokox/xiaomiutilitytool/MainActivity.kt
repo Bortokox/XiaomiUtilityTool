@@ -1,6 +1,8 @@
 package io.github.bortokox.xiaomiutilitytool
 
+import android.content.Context
 import android.content.Intent
+import io.github.bortokox.xiaomiutilitytool.util.AppLanguage
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -15,6 +17,10 @@ import io.github.bortokox.xiaomiutilitytool.ui.MainViewModel
 
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

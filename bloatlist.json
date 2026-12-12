@@ -1,673 +1,943 @@
 {
-  "format": "xiaomi-utility-tool-bloatlist",
-  "version": 1,
-  "updated": "2026-12-12",
-  "entries": [
-    {
-      "pkg": "com.miui.analytics",
-      "name": "MIUI Analytics",
-      "description": "Usage data collection and reporting.",
-      "category": "ADS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.miui.systemAdSolution",
-      "name": "MSA (system ads)",
-      "description": "Serves ads inside system apps, splash ads.",
-      "category": "ADS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.xiaomi.ab",
-      "name": "Xiaomi A/B testing",
-      "description": "Remote feature experiments / telemetry.",
-      "category": "ADS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.miui.daemon",
-      "name": "MIUI Daemon",
-      "description": "Background performance and usage statistics collector.",
-      "category": "ADS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.bugreport",
-      "name": "Bug report",
-      "description": "Feedback and log uploader.",
-      "category": "ADS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.miui.miservice",
-      "name": "Services & feedback",
-      "description": "Support center and feedback app.",
-      "category": "ADS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.miui.hybrid",
-      "name": "Quick Apps",
-      "description": "Mini-app (快应用) runtime, often used to push promoted content.",
-      "category": "ADS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.miui.hybrid.accessory",
-      "name": "Quick Apps accessory",
-      "description": "Companion of Quick Apps.",
-      "category": "ADS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.miui.contentextension",
-      "name": "Taplus",
-      "description": "Long-press content recognition / suggestions.",
-      "category": "ADS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.miui.newhome",
-      "name": "Content center",
-      "description": "News feed on the home screen.",
-      "category": "ADS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.miui.personalassistant",
-      "name": "App vault",
-      "description": "Left-of-home-screen card feed.",
-      "category": "ADS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.thirdappassistant",
-      "name": "3rd-party app assistant",
-      "description": "Recommends / tracks third-party app usage.",
-      "category": "ADS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.xiaomi.mirecycle",
-      "name": "Mi Recycle",
-      "description": "Phone trade-in service.",
-      "category": "ADS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.miui.yellowpage",
-      "name": "Yellow pages",
-      "description": "Business directory and caller ID in Dialer (CN).",
-      "category": "ADS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.taobao.taobao",
-      "name": "Taobao",
-      "description": "Shopping app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.jingdong.app.mall",
-      "name": "JD.com",
-      "description": "Shopping app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.xunmeng.pinduoduo",
-      "name": "Pinduoduo",
-      "description": "Shopping app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.taobao.idlefish",
-      "name": "Xianyu",
-      "description": "Second-hand marketplace (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.ss.android.ugc.aweme",
-      "name": "Douyin",
-      "description": "Short video app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.smile.gifmaker",
-      "name": "Kuaishou",
-      "description": "Short video app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.ss.android.article.news",
-      "name": "Toutiao",
-      "description": "News app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.dragon.read",
-      "name": "Fanqie Novel",
-      "description": "Reading app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.sina.weibo",
-      "name": "Weibo",
-      "description": "Social app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.zhihu.android",
-      "name": "Zhihu",
-      "description": "Q&A app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.baidu.searchbox",
-      "name": "Baidu",
-      "description": "Search app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.UCMobile",
-      "name": "UC Browser",
-      "description": "Browser (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.tencent.qqlive",
-      "name": "Tencent Video",
-      "description": "Video app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.qiyi.video",
-      "name": "iQIYI",
-      "description": "Video app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.youku.phone",
-      "name": "Youku",
-      "description": "Video app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.tencent.qqmusic",
-      "name": "QQ Music",
-      "description": "Music app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.netease.cloudmusic",
-      "name": "NetEase Music",
-      "description": "Music app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.autonavi.minimap",
-      "name": "Amap",
-      "description": "Maps app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.baidu.BaiduMap",
-      "name": "Baidu Maps",
-      "description": "Maps app (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.eg.android.AlipayGphone",
-      "name": "Alipay",
-      "description": "Payments. Keep if you use it.",
-      "category": "THIRD_PARTY",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.tencent.mm",
-      "name": "WeChat",
-      "description": "Messaging. Keep if you use it.",
-      "category": "THIRD_PARTY",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.tencent.mobileqq",
-      "name": "QQ",
-      "description": "Messaging (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "cn.wps.moffice_eng",
-      "name": "WPS Office",
-      "description": "Office suite (preinstalled).",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.duokan.reader",
-      "name": "Duokan reader",
-      "description": "E-book store / reader.",
-      "category": "THIRD_PARTY",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.miui.video",
-      "name": "Mi Video",
-      "description": "Video player / streaming storefront.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.player",
-      "name": "Mi Music",
-      "description": "Music player / streaming storefront.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.android.browser",
-      "name": "Mi Browser",
-      "description": "Xiaomi browser (CN). Install another browser first.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.xiaomi.shop",
-      "name": "Xiaomi Mall",
-      "description": "Xiaomi online store.",
-      "category": "XIAOMI_APPS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.xiaomi.youpin",
-      "name": "Xiaomi Youpin",
-      "description": "Xiaomi crowdfunding store.",
-      "category": "XIAOMI_APPS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.xiaomi.vipaccount",
-      "name": "Xiaomi Community",
-      "description": "Forum / community app.",
-      "category": "XIAOMI_APPS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.miui.voiceassist",
-      "name": "XiaoAi assistant",
-      "description": "Voice assistant.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.xiaomi.aiasst.service",
-      "name": "AI call assistant",
-      "description": "AI call screening / answering.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.xiaomi.aiasst.vision",
-      "name": "AI subtitles",
-      "description": "Live captions / AI vision.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.virtualsim",
-      "name": "Mi Mobile (virtual SIM)",
-      "description": "Travel data / virtual SIM service.",
-      "category": "XIAOMI_APPS",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.xiaomi.mibrain.speech",
-      "name": "Speech engine",
-      "description": "XiaoAi speech recognition engine.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.translation.kingsoft",
-      "name": "Translation (Kingsoft)",
-      "description": "Translation engine.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.translation.youdao",
-      "name": "Translation (Youdao)",
-      "description": "Translation engine.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.translation.xmcloud",
-      "name": "Translation (Xiaomi)",
-      "description": "Translation engine.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.translationservice",
-      "name": "Translation service",
-      "description": "Translation framework.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.duokan.phone.remotecontroller",
-      "name": "Mi Remote",
-      "description": "IR remote control app.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.mipay.wallet",
-      "name": "Mi Wallet",
-      "description": "Wallet / NFC transit cards. Keep if you pay with NFC.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.nextpay",
-      "name": "Mi Pay",
-      "description": "Payment service. Keep if you pay with NFC.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.xiaomi.payment",
-      "name": "Mi Credit",
-      "description": "Payment / loan service.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.huanji",
-      "name": "Mi Mover",
-      "description": "Phone-to-phone data transfer.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.fm",
-      "name": "FM Radio",
-      "description": "FM radio app.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.compass",
-      "name": "Compass",
-      "description": "Compass app.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.weather2",
-      "name": "Weather",
-      "description": "Weather app (also feeds weather widgets).",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.android.email",
-      "name": "Email",
-      "description": "Xiaomi email client.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.notes",
-      "name": "Notes",
-      "description": "Notes app. Back up your notes first.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.screenrecorder",
-      "name": "Screen recorder",
-      "description": "Screen recording app.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.xiaomi.scanner",
-      "name": "Scanner",
-      "description": "QR / document scanner.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.calculator",
-      "name": "Calculator",
-      "description": "Calculator app.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.carlink",
-      "name": "CarWith",
-      "description": "Car connectivity.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.touchassistant",
-      "name": "Quick ball",
-      "description": "Floating quick-ball shortcut.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.cleaner",
-      "name": "Cleaner",
-      "description": "Junk cleaner (HyperOS standalone).",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.newmidrive",
-      "name": "Xiaomi Cloud Drive",
-      "description": "Cloud storage app.",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.xiaomi.smarthome",
-      "name": "Mi Home",
-      "description": "Smart home app (preinstalled).",
-      "category": "XIAOMI_APPS",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.baidu.input_mi",
-      "name": "Baidu IME (Xiaomi)",
-      "description": "Keyboard. Install another keyboard first!",
-      "category": "INPUT",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.sohu.inputmethod.sogou.xiaomi",
-      "name": "Sogou IME (Xiaomi)",
-      "description": "Keyboard. Install another keyboard first!",
-      "category": "INPUT",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.iflytek.inputmethod.miui",
-      "name": "iFlytek IME (Xiaomi)",
-      "description": "Keyboard. Install another keyboard first!",
-      "category": "INPUT",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.xiaomi.gamecenter",
-      "name": "Game Center",
-      "description": "Xiaomi game store.",
-      "category": "GAMING",
-      "safety": "RECOMMENDED"
-    },
-    {
-      "pkg": "com.xiaomi.gamecenter.sdk.service",
-      "name": "Game Center SDK",
-      "description": "Login / payment service for Xiaomi game builds.",
-      "category": "GAMING",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.xiaomi.migameservice",
-      "name": "Game service",
-      "description": "Game turbo helper service.",
-      "category": "GAMING",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.xiaomi.joyose",
-      "name": "Joyose",
-      "description": "Cloud tuning / thermal & game profiles. Removing may affect performance or heat.",
-      "category": "GAMING",
-      "safety": "EXPERT"
-    },
-    {
-      "pkg": "com.xiaomi.market",
-      "name": "GetApps / App Store",
-      "description": "Xiaomi app store. Also updates some system apps on CN ROM.",
-      "category": "XIAOMI_SERVICES",
-      "safety": "EXPERT"
-    },
-    {
-      "pkg": "com.miui.cloudbackup",
-      "name": "Cloud backup",
-      "description": "Xiaomi Cloud backup.",
-      "category": "XIAOMI_SERVICES",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.miui.cloudservice",
-      "name": "Xiaomi Cloud",
-      "description": "Cloud sync, Find Device. Removing disables Find Device.",
-      "category": "XIAOMI_SERVICES",
-      "safety": "EXPERT"
-    },
-    {
-      "pkg": "com.xiaomi.micloud.sdk",
-      "name": "Cloud SDK",
-      "description": "Support library for Xiaomi Cloud.",
-      "category": "XIAOMI_SERVICES",
-      "safety": "EXPERT"
-    },
-    {
-      "pkg": "com.milink.service",
-      "name": "Cast / MiLink",
-      "description": "Screen casting & device interconnect.",
-      "category": "XIAOMI_SERVICES",
-      "safety": "ADVANCED"
-    },
-    {
-      "pkg": "com.xiaomi.mi_connect_service",
-      "name": "Mi Connect",
-      "description": "Xiaomi interconnectivity (share, continuity).",
-      "category": "XIAOMI_SERVICES",
-      "safety": "EXPERT"
-    },
-    {
-      "pkg": "com.miui.securityadd",
-      "name": "Security add-on",
-      "description": "Extra modules of the Security app.",
-      "category": "XIAOMI_SERVICES",
-      "safety": "EXPERT"
-    },
-    {
-      "pkg": "com.miui.audiomonitor",
-      "name": "Audio monitor",
-      "description": "Audio usage monitoring.",
-      "category": "XIAOMI_SERVICES",
-      "safety": "EXPERT"
-    },
-    {
-      "pkg": "com.xiaomi.xmsf",
-      "name": "Xiaomi Service Framework",
-      "description": "Mi Push. On CN ROMs most apps deliver notifications through it.",
-      "category": "XIAOMI_SERVICES",
-      "safety": "UNSAFE"
-    },
-    {
-      "pkg": "com.xiaomi.account",
-      "name": "Xiaomi Account",
-      "description": "Account system. Breaks cloud, themes, store and more.",
-      "category": "XIAOMI_SERVICES",
-      "safety": "UNSAFE"
-    },
-    {
-      "pkg": "com.miui.powerkeeper",
-      "name": "Battery & performance",
-      "description": "Power management. Removal can cause drain or crashes.",
-      "category": "XIAOMI_SERVICES",
-      "safety": "UNSAFE"
-    },
-    {
-      "pkg": "com.miui.guardprovider",
-      "name": "Guard provider",
-      "description": "Security scan provider used by Security app.",
-      "category": "XIAOMI_SERVICES",
-      "safety": "UNSAFE"
-    }
-  ],
-  "protected": [
-    "android",
-    "com.android.systemui",
-    "com.android.settings",
-    "com.android.phone",
-    "com.android.shell",
-    "com.android.providers.settings",
-    "com.android.providers.telephony",
-    "com.android.providers.media",
-    "com.android.providers.contacts",
-    "com.android.providers.downloads",
-    "com.android.permissioncontroller",
-    "com.google.android.permissioncontroller",
-    "com.android.packageinstaller",
-    "com.google.android.packageinstaller",
-    "com.miui.packageinstaller",
-    "com.android.inputdevices",
-    "com.android.location.fused",
-    "com.android.networkstack",
-    "com.google.android.networkstack",
-    "com.android.webview",
-    "com.google.android.webview",
-    "com.android.se",
-    "com.miui.home",
-    "com.miui.system",
-    "com.miui.rom",
-    "com.miui.core",
-    "com.miui.securitycenter",
-    "com.miui.securitycore",
-    "com.lbe.security.miui",
-    "com.xiaomi.misettings",
-    "com.miui.systemui.plugin",
-    "com.xiaomi.finddevice",
-    "moe.shizuku.privileged.api",
-    "io.github.bortokox.xiaomiutilitytool"
-  ]
+ "format": "xiaomi-utility-tool-bloatlist",
+ "version": 2,
+ "updated": "2026-12-12",
+ "entries": [
+  {
+   "pkg": "com.miui.analytics",
+   "name": "MIUI Analytics",
+   "category": "ADS",
+   "safety": "RECOMMENDED",
+   "description": "Usage data collection and reporting.",
+   "description_pl": "Zbieranie i wysyłanie danych o użyciu.",
+   "impact": "Nothing visible breaks. Xiaomi stops receiving usage statistics.",
+   "impact_pl": "Nic widocznego nie przestaje działać. Xiaomi przestaje dostawać statystyki użycia."
+  },
+  {
+   "pkg": "com.miui.systemAdSolution",
+   "name": "MSA (system ads)",
+   "category": "ADS",
+   "safety": "RECOMMENDED",
+   "description": "Serves ads inside system apps, splash ads.",
+   "description_pl": "Wyświetla reklamy w aplikacjach systemowych, reklamy startowe.",
+   "impact": "Ads in system apps (splash screens, banners) mostly disappear. Nothing else is affected.",
+   "impact_pl": "Reklamy w aplikacjach systemowych (ekrany startowe, banery) w większości znikają. Nic więcej się nie zmienia."
+  },
+  {
+   "pkg": "com.xiaomi.ab",
+   "name": "Xiaomi A/B testing",
+   "category": "ADS",
+   "safety": "RECOMMENDED",
+   "description": "Remote feature experiments / telemetry.",
+   "description_pl": "Zdalne eksperymenty z funkcjami / telemetria.",
+   "impact": "Xiaomi can no longer switch features on or off remotely for tests. Nothing visible breaks.",
+   "impact_pl": "Xiaomi nie może już zdalnie włączać i wyłączać funkcji w ramach testów. Nic widocznego nie przestaje działać."
+  },
+  {
+   "pkg": "com.miui.daemon",
+   "name": "MIUI Daemon",
+   "category": "ADS",
+   "safety": "ADVANCED",
+   "description": "Background performance and usage statistics collector.",
+   "description_pl": "Zbiera w tle statystyki wydajności i użycia.",
+   "impact": "Usage statistics stop. On a few models some performance tuning relies on it; restore it if you notice lag or heat.",
+   "impact_pl": "Statystyki użycia przestają być zbierane. Na niektórych modelach korzysta z niego strojenie wydajności; przywróć, jeśli zauważysz przycięcia lub grzanie."
+  },
+  {
+   "pkg": "com.miui.bugreport",
+   "name": "Bug report",
+   "category": "ADS",
+   "safety": "RECOMMENDED",
+   "description": "Feedback and log uploader.",
+   "description_pl": "Wysyłanie opinii i logów.",
+   "impact": "You can't send bug reports to Xiaomi from the phone.",
+   "impact_pl": "Nie wyślesz z telefonu zgłoszeń błędów do Xiaomi."
+  },
+  {
+   "pkg": "com.miui.miservice",
+   "name": "Services & feedback",
+   "category": "ADS",
+   "safety": "RECOMMENDED",
+   "description": "Support center and feedback app.",
+   "description_pl": "Centrum pomocy i opinii.",
+   "impact": "The Services & feedback app (support, manuals, repair booking) is gone.",
+   "impact_pl": "Znika aplikacja Usługi i opinie (pomoc, instrukcje, umawianie serwisu)."
+  },
+  {
+   "pkg": "com.miui.hybrid",
+   "name": "Quick Apps",
+   "category": "ADS",
+   "safety": "RECOMMENDED",
+   "description": "Mini-app (快应用) runtime, often used to push promoted content.",
+   "description_pl": "Środowisko mini-aplikacji (快应用), często używane do promowanych treści.",
+   "impact": "Quick Apps (mini-apps opened from search, ads or QR codes) won't open. Promoted mini-app content stops.",
+   "impact_pl": "Szybkie aplikacje (mini-aplikacje otwierane z wyszukiwarki, reklam lub kodów QR) nie otworzą się. Promowane treści mini-aplikacji znikają."
+  },
+  {
+   "pkg": "com.miui.hybrid.accessory",
+   "name": "Quick Apps accessory",
+   "category": "ADS",
+   "safety": "RECOMMENDED",
+   "description": "Companion of Quick Apps.",
+   "description_pl": "Dodatek do Szybkich aplikacji.",
+   "impact": "Only matters together with Quick Apps; nothing else uses it.",
+   "impact_pl": "Ma znaczenie tylko razem z Szybkimi aplikacjami; nic innego z niego nie korzysta."
+  },
+  {
+   "pkg": "com.miui.contentextension",
+   "name": "Taplus",
+   "category": "ADS",
+   "safety": "RECOMMENDED",
+   "description": "Long-press content recognition / suggestions.",
+   "description_pl": "Taplus: rozpoznawanie treści po przytrzymaniu, sugestie.",
+   "impact": "Long-press on text no longer shows Taplus search/suggestion cards.",
+   "impact_pl": "Przytrzymanie tekstu nie pokazuje już kart wyszukiwania i sugestii Taplus."
+  },
+  {
+   "pkg": "com.miui.newhome",
+   "name": "Content center",
+   "category": "ADS",
+   "safety": "RECOMMENDED",
+   "description": "News feed on the home screen.",
+   "description_pl": "Kanał wiadomości na ekranie głównym.",
+   "impact": "The news feed page of the home screen disappears.",
+   "impact_pl": "Znika strona z kanałem wiadomości na ekranie głównym."
+  },
+  {
+   "pkg": "com.miui.personalassistant",
+   "name": "App vault",
+   "category": "ADS",
+   "safety": "ADVANCED",
+   "description": "Left-of-home-screen card feed.",
+   "description_pl": "Kanał kart po lewej stronie ekranu głównego.",
+   "impact": "The App vault page left of the home screen (shortcuts, steps, cards) disappears. Its widgets stop working.",
+   "impact_pl": "Znika strona App vault po lewej stronie ekranu głównego (skróty, kroki, karty). Jej widżety przestają działać."
+  },
+  {
+   "pkg": "com.miui.thirdappassistant",
+   "name": "3rd-party app assistant",
+   "category": "ADS",
+   "safety": "RECOMMENDED",
+   "description": "Recommends / tracks third-party app usage.",
+   "description_pl": "Poleca / śledzi użycie aplikacji zewnętrznych.",
+   "impact": "App recommendations and third-party app usage tracking stop. Nothing visible breaks.",
+   "impact_pl": "Polecanie aplikacji i śledzenie użycia aplikacji zewnętrznych ustaje. Nic widocznego nie przestaje działać."
+  },
+  {
+   "pkg": "com.xiaomi.mirecycle",
+   "name": "Mi Recycle",
+   "category": "ADS",
+   "safety": "RECOMMENDED",
+   "description": "Phone trade-in service.",
+   "description_pl": "Usługa skupu telefonów.",
+   "impact": "The trade-in / recycling service is gone.",
+   "impact_pl": "Znika usługa skupu i recyklingu telefonów."
+  },
+  {
+   "pkg": "com.miui.yellowpage",
+   "name": "Yellow pages",
+   "category": "ADS",
+   "safety": "ADVANCED",
+   "description": "Business directory and caller ID in Dialer (CN).",
+   "description_pl": "Książka firm i identyfikacja dzwoniących w Telefonie (CN).",
+   "impact": "Dialer stops showing Chinese business names and spam labels for unknown numbers. Calls work normally.",
+   "impact_pl": "Telefon przestaje pokazywać nazwy chińskich firm i oznaczenia spamu dla nieznanych numerów. Połączenia działają normalnie."
+  },
+  {
+   "pkg": "com.taobao.taobao",
+   "name": "Taobao",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Shopping app (preinstalled).",
+   "description_pl": "Aplikacja zakupowa (preinstalowana).",
+   "impact": "The app is gone. Uninstalling a preinstalled shopping app affects nothing else.",
+   "impact_pl": "Aplikacja znika. Usunięcie preinstalowanej aplikacji zakupowej nie wpływa na nic innego."
+  },
+  {
+   "pkg": "com.jingdong.app.mall",
+   "name": "JD.com",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Shopping app (preinstalled).",
+   "description_pl": "Aplikacja zakupowa (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.xunmeng.pinduoduo",
+   "name": "Pinduoduo",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Shopping app (preinstalled).",
+   "description_pl": "Aplikacja zakupowa (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.taobao.idlefish",
+   "name": "Xianyu",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Second-hand marketplace (preinstalled).",
+   "description_pl": "Serwis z rzeczami używanymi (preinstalowany).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.ss.android.ugc.aweme",
+   "name": "Douyin",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Short video app (preinstalled).",
+   "description_pl": "Aplikacja z krótkimi filmami (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.smile.gifmaker",
+   "name": "Kuaishou",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Short video app (preinstalled).",
+   "description_pl": "Aplikacja z krótkimi filmami (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.ss.android.article.news",
+   "name": "Toutiao",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "News app (preinstalled).",
+   "description_pl": "Aplikacja z wiadomościami (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.dragon.read",
+   "name": "Fanqie Novel",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Reading app (preinstalled).",
+   "description_pl": "Aplikacja do czytania (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.sina.weibo",
+   "name": "Weibo",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Social app (preinstalled).",
+   "description_pl": "Aplikacja społecznościowa (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.zhihu.android",
+   "name": "Zhihu",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Q&A app (preinstalled).",
+   "description_pl": "Aplikacja pytań i odpowiedzi (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.baidu.searchbox",
+   "name": "Baidu",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Search app (preinstalled).",
+   "description_pl": "Wyszukiwarka (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.UCMobile",
+   "name": "UC Browser",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Browser (preinstalled).",
+   "description_pl": "Przeglądarka (preinstalowana).",
+   "impact": "The browser is gone. Make sure another browser is installed and set as default.",
+   "impact_pl": "Przeglądarka znika. Upewnij się, że masz inną przeglądarkę ustawioną jako domyślną."
+  },
+  {
+   "pkg": "com.tencent.qqlive",
+   "name": "Tencent Video",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Video app (preinstalled).",
+   "description_pl": "Aplikacja wideo (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.qiyi.video",
+   "name": "iQIYI",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Video app (preinstalled).",
+   "description_pl": "Aplikacja wideo (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.youku.phone",
+   "name": "Youku",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Video app (preinstalled).",
+   "description_pl": "Aplikacja wideo (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.tencent.qqmusic",
+   "name": "QQ Music",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Music app (preinstalled).",
+   "description_pl": "Aplikacja muzyczna (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.netease.cloudmusic",
+   "name": "NetEase Music",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Music app (preinstalled).",
+   "description_pl": "Aplikacja muzyczna (preinstalowana).",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.autonavi.minimap",
+   "name": "Amap",
+   "category": "THIRD_PARTY",
+   "safety": "ADVANCED",
+   "description": "Maps app (preinstalled).",
+   "description_pl": "Mapy (preinstalowane).",
+   "impact": "Amap is gone. On CN ROMs some system features (weather location, car mode, smart suggestions) can use it; install another maps app first.",
+   "impact_pl": "Amap znika. Na ROM-ach CN niektóre funkcje systemu (lokalizacja pogody, tryb samochodowy, sugestie) mogą z niego korzystać; najpierw zainstaluj inne mapy."
+  },
+  {
+   "pkg": "com.baidu.BaiduMap",
+   "name": "Baidu Maps",
+   "category": "THIRD_PARTY",
+   "safety": "ADVANCED",
+   "description": "Maps app (preinstalled).",
+   "description_pl": "Mapy (preinstalowane).",
+   "impact": "Baidu Maps is gone. Links that open maps will need another maps app.",
+   "impact_pl": "Baidu Maps znika. Linki otwierające mapy będą wymagały innej aplikacji map."
+  },
+  {
+   "pkg": "com.eg.android.AlipayGphone",
+   "name": "Alipay",
+   "category": "THIRD_PARTY",
+   "safety": "ADVANCED",
+   "description": "Payments. Keep if you use it.",
+   "description_pl": "Płatności. Zostaw, jeśli używasz.",
+   "impact": "Alipay is gone, together with its data if you log in again later. Payments, QR codes and mini-programs that use Alipay stop working.",
+   "impact_pl": "Alipay znika. Płatności, kody QR i mini-programy korzystające z Alipay przestają działać."
+  },
+  {
+   "pkg": "com.tencent.mm",
+   "name": "WeChat",
+   "category": "THIRD_PARTY",
+   "safety": "ADVANCED",
+   "description": "Messaging. Keep if you use it.",
+   "description_pl": "Komunikator. Zostaw, jeśli używasz.",
+   "impact": "WeChat is gone. Data is kept, so restoring brings your chats back, but you'll miss messages while it's removed. WeChat Pay and mini-programs stop.",
+   "impact_pl": "WeChat znika. Dane zostają, więc przywrócenie odzyskuje rozmowy, ale ominą Cię wiadomości w tym czasie. WeChat Pay i mini-programy przestają działać."
+  },
+  {
+   "pkg": "com.tencent.mobileqq",
+   "name": "QQ",
+   "category": "THIRD_PARTY",
+   "safety": "ADVANCED",
+   "description": "Messaging (preinstalled).",
+   "description_pl": "Komunikator (preinstalowany).",
+   "impact": "QQ is gone. You'll miss messages while it's removed; data is kept for a restore.",
+   "impact_pl": "QQ znika. Ominą Cię wiadomości w tym czasie; dane zostają do przywrócenia."
+  },
+  {
+   "pkg": "cn.wps.moffice_eng",
+   "name": "WPS Office",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "Office suite (preinstalled).",
+   "description_pl": "Pakiet biurowy (preinstalowany).",
+   "impact": "WPS is gone. Office files (doc, xls, pdf) need another app to open; on some ROMs the file manager's preview uses it.",
+   "impact_pl": "WPS znika. Pliki biurowe (doc, xls, pdf) wymagają innej aplikacji; na niektórych ROM-ach podgląd w menedżerze plików z niego korzysta."
+  },
+  {
+   "pkg": "com.duokan.reader",
+   "name": "Duokan reader",
+   "category": "THIRD_PARTY",
+   "safety": "RECOMMENDED",
+   "description": "E-book store / reader.",
+   "description_pl": "Sklep i czytnik e-booków.",
+   "impact": "The e-book reader and store are gone, with access to books bought there.",
+   "impact_pl": "Znika czytnik i sklep e-booków, a z nim dostęp do kupionych tam książek."
+  },
+  {
+   "pkg": "com.miui.video",
+   "name": "Mi Video",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Video player / streaming storefront.",
+   "description_pl": "Odtwarzacz wideo / sklep z filmami.",
+   "impact": "Mi Video is gone. Gallery may ask for another app to play videos; install a video player (e.g. VLC) first.",
+   "impact_pl": "Mi Video znika. Galeria może prosić o inną aplikację do odtwarzania filmów; najpierw zainstaluj odtwarzacz (np. VLC)."
+  },
+  {
+   "pkg": "com.miui.player",
+   "name": "Mi Music",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Music player / streaming storefront.",
+   "description_pl": "Odtwarzacz muzyki / sklep z muzyką.",
+   "impact": "Mi Music is gone. Music files need another player; the lock-screen music controls of this app go away.",
+   "impact_pl": "Mi Music znika. Pliki muzyczne wymagają innego odtwarzacza; znika sterowanie muzyką tej aplikacji na ekranie blokady."
+  },
+  {
+   "pkg": "com.android.browser",
+   "name": "Mi Browser",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Xiaomi browser (CN). Install another browser first.",
+   "description_pl": "Przeglądarka Xiaomi (CN). Najpierw zainstaluj inną przeglądarkę.",
+   "impact": "The system browser is gone. Links open in another browser; without one, links won't open at all. Some ROM pages (help, terms) may not open.",
+   "impact_pl": "Przeglądarka systemowa znika. Linki otworzą się w innej przeglądarce; bez niej linki w ogóle się nie otworzą. Niektóre strony ROM-u (pomoc, regulaminy) mogą się nie otwierać."
+  },
+  {
+   "pkg": "com.xiaomi.shop",
+   "name": "Xiaomi Mall",
+   "category": "XIAOMI_APPS",
+   "safety": "RECOMMENDED",
+   "description": "Xiaomi online store.",
+   "description_pl": "Sklep internetowy Xiaomi.",
+   "impact": "The Xiaomi store app is gone. Nothing else depends on it.",
+   "impact_pl": "Znika aplikacja sklepu Xiaomi. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.xiaomi.youpin",
+   "name": "Xiaomi Youpin",
+   "category": "XIAOMI_APPS",
+   "safety": "RECOMMENDED",
+   "description": "Xiaomi crowdfunding store.",
+   "description_pl": "Sklep crowdfundingowy Xiaomi.",
+   "impact": "The app is gone. Nothing else depends on it.",
+   "impact_pl": "Aplikacja znika. Nic innego od niej nie zależy."
+  },
+  {
+   "pkg": "com.xiaomi.vipaccount",
+   "name": "Xiaomi Community",
+   "category": "XIAOMI_APPS",
+   "safety": "RECOMMENDED",
+   "description": "Forum / community app.",
+   "description_pl": "Forum / społeczność.",
+   "impact": "The Xiaomi Community app is gone, including beta sign-up from the phone.",
+   "impact_pl": "Znika aplikacja Xiaomi Community, w tym zapisy na bety z telefonu."
+  },
+  {
+   "pkg": "com.miui.voiceassist",
+   "name": "XiaoAi assistant",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Voice assistant.",
+   "description_pl": "Asystent głosowy.",
+   "impact": "XiaoAi is gone: no voice assistant on the power-button long press (you can set Google Assistant instead) and no voice commands.",
+   "impact_pl": "XiaoAi znika: brak asystenta po przytrzymaniu przycisku zasilania (możesz ustawić Asystenta Google) i brak poleceń głosowych."
+  },
+  {
+   "pkg": "com.xiaomi.aiasst.service",
+   "name": "AI call assistant",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "AI call screening / answering.",
+   "description_pl": "Asystent AI do połączeń.",
+   "impact": "AI call screening, auto-answer and call transcripts stop.",
+   "impact_pl": "Przestaje działać filtrowanie połączeń przez AI, automatyczne odbieranie i transkrypcje rozmów."
+  },
+  {
+   "pkg": "com.xiaomi.aiasst.vision",
+   "name": "AI subtitles",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Live captions / AI vision.",
+   "description_pl": "Napisy na żywo / AI vision.",
+   "impact": "Xiaomi's live captions and AI subtitles stop. Android's own Live Caption (if present) is not affected.",
+   "impact_pl": "Przestają działać napisy na żywo Xiaomi i napisy AI. Napisy na żywo Androida (jeśli są) działają dalej."
+  },
+  {
+   "pkg": "com.miui.virtualsim",
+   "name": "Mi Mobile (virtual SIM)",
+   "category": "XIAOMI_APPS",
+   "safety": "RECOMMENDED",
+   "description": "Travel data / virtual SIM service.",
+   "description_pl": "Usługa danych w podróży / wirtualna karta SIM.",
+   "impact": "Xiaomi's travel data / virtual SIM purchases stop. Your real SIM cards are not affected.",
+   "impact_pl": "Przestaje działać kupowanie danych w podróży / wirtualna karta Xiaomi. Twoje karty SIM działają normalnie."
+  },
+  {
+   "pkg": "com.xiaomi.mibrain.speech",
+   "name": "Speech engine",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "XiaoAi speech recognition engine.",
+   "description_pl": "Silnik rozpoznawania mowy XiaoAi.",
+   "impact": "XiaoAi voice input and Chinese speech recognition in Xiaomi apps stop. Gboard voice typing is not affected.",
+   "impact_pl": "Przestaje działać wpisywanie głosowe XiaoAi i rozpoznawanie chińskiej mowy w aplikacjach Xiaomi. Pisanie głosowe Gboard działa dalej."
+  },
+  {
+   "pkg": "com.miui.translation.kingsoft",
+   "name": "Translation (Kingsoft)",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Translation engine.",
+   "description_pl": "Silnik tłumaczenia.",
+   "impact": "Translation inside Xiaomi apps (camera, scanner, Taplus) may stop or use another engine.",
+   "impact_pl": "Tłumaczenie w aplikacjach Xiaomi (aparat, skaner, Taplus) może przestać działać lub użyć innego silnika."
+  },
+  {
+   "pkg": "com.miui.translation.youdao",
+   "name": "Translation (Youdao)",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Translation engine.",
+   "description_pl": "Silnik tłumaczenia.",
+   "impact": "Translation inside Xiaomi apps may stop or use another engine.",
+   "impact_pl": "Tłumaczenie w aplikacjach Xiaomi może przestać działać lub użyć innego silnika."
+  },
+  {
+   "pkg": "com.miui.translation.xmcloud",
+   "name": "Translation (Xiaomi)",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Translation engine.",
+   "description_pl": "Silnik tłumaczenia.",
+   "impact": "Translation inside Xiaomi apps may stop or use another engine.",
+   "impact_pl": "Tłumaczenie w aplikacjach Xiaomi może przestać działać lub użyć innego silnika."
+  },
+  {
+   "pkg": "com.miui.translationservice",
+   "name": "Translation service",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Translation framework.",
+   "description_pl": "Usługa tłumaczenia.",
+   "impact": "All translation features of Xiaomi apps (camera, scanner, calls, subtitles) stop. This app's translator is not affected.",
+   "impact_pl": "Przestają działać wszystkie funkcje tłumaczenia aplikacji Xiaomi (aparat, skaner, połączenia, napisy). Tłumacz tej aplikacji działa dalej."
+  },
+  {
+   "pkg": "com.duokan.phone.remotecontroller",
+   "name": "Mi Remote",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "IR remote control app.",
+   "description_pl": "Pilot na podczerwień.",
+   "impact": "You can't use the phone as an IR remote for TVs and air conditioners.",
+   "impact_pl": "Nie użyjesz telefonu jako pilota na podczerwień do telewizora i klimatyzacji."
+  },
+  {
+   "pkg": "com.mipay.wallet",
+   "name": "Mi Wallet",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Wallet / NFC transit cards. Keep if you pay with NFC.",
+   "description_pl": "Portfel / karty transportowe NFC. Zostaw, jeśli płacisz NFC.",
+   "impact": "Mi Wallet is gone: NFC transit cards, door cards and bank cards added to it stop working. Google Wallet is not affected.",
+   "impact_pl": "Mi Wallet znika: przestają działać dodane w nim karty transportowe NFC, karty do drzwi i karty płatnicze. Google Wallet działa dalej."
+  },
+  {
+   "pkg": "com.miui.nextpay",
+   "name": "Mi Pay",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Payment service. Keep if you pay with NFC.",
+   "description_pl": "Usługa płatności. Zostaw, jeśli płacisz NFC.",
+   "impact": "Mi Pay payments stop. Google Wallet / bank apps are not affected.",
+   "impact_pl": "Płatności Mi Pay przestają działać. Google Wallet i aplikacje banków działają dalej."
+  },
+  {
+   "pkg": "com.xiaomi.payment",
+   "name": "Mi Credit",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Payment / loan service.",
+   "description_pl": "Usługa płatności / pożyczek.",
+   "impact": "Mi Credit and payments in Xiaomi apps (themes, store) stop.",
+   "impact_pl": "Przestaje działać Mi Credit i płatności w aplikacjach Xiaomi (motywy, sklep)."
+  },
+  {
+   "pkg": "com.miui.huanji",
+   "name": "Mi Mover",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Phone-to-phone data transfer.",
+   "description_pl": "Przenoszenie danych między telefonami.",
+   "impact": "You can't use Mi Mover to copy data to or from another phone. Restore it when you need it.",
+   "impact_pl": "Nie skopiujesz danych przez Mi Mover na inny telefon ani z niego. Przywróć, gdy będzie potrzebny."
+  },
+  {
+   "pkg": "com.miui.fm",
+   "name": "FM Radio",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "FM radio app.",
+   "description_pl": "Radio FM.",
+   "impact": "The FM radio app is gone.",
+   "impact_pl": "Znika aplikacja radia FM."
+  },
+  {
+   "pkg": "com.miui.compass",
+   "name": "Compass",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Compass app.",
+   "description_pl": "Kompas.",
+   "impact": "The compass app is gone. Other apps' compasses (e.g. Google Maps) still work.",
+   "impact_pl": "Znika aplikacja kompasu. Kompasy w innych aplikacjach (np. Mapy Google) działają dalej."
+  },
+  {
+   "pkg": "com.miui.weather2",
+   "name": "Weather",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Weather app (also feeds weather widgets).",
+   "description_pl": "Pogoda (zasila też widżety pogody).",
+   "impact": "Weather app and the weather on the clock widget, lock screen and notification shade disappear.",
+   "impact_pl": "Znika aplikacja pogody oraz pogoda na widżecie zegara, ekranie blokady i w panelu powiadomień."
+  },
+  {
+   "pkg": "com.android.email",
+   "name": "Email",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Xiaomi email client.",
+   "description_pl": "Klient poczty Xiaomi.",
+   "impact": "The Xiaomi email app and accounts set up in it are gone. Gmail or other mail apps are not affected.",
+   "impact_pl": "Znika aplikacja poczty Xiaomi i skonfigurowane w niej konta. Gmail i inne aplikacje pocztowe działają dalej."
+  },
+  {
+   "pkg": "com.miui.notes",
+   "name": "Notes",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Notes app. Back up your notes first.",
+   "description_pl": "Notatki. Najpierw zrób kopię notatek.",
+   "impact": "Notes and the notes widget are gone. Notes are kept on the phone and come back if you restore it, but back them up first to be safe.",
+   "impact_pl": "Znikają notatki i widżet notatek. Notatki zostają w telefonie i wracają po przywróceniu, ale na wszelki wypadek zrób kopię."
+  },
+  {
+   "pkg": "com.miui.screenrecorder",
+   "name": "Screen recorder",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Screen recording app.",
+   "description_pl": "Nagrywanie ekranu.",
+   "impact": "The screen recorder and its quick-settings tile are gone. Android 11+ has its own recorder in quick settings on many ROMs.",
+   "impact_pl": "Znika nagrywanie ekranu i jego kafelek w szybkich ustawieniach. Android 11+ na wielu ROM-ach ma własne nagrywanie."
+  },
+  {
+   "pkg": "com.xiaomi.scanner",
+   "name": "Scanner",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "QR / document scanner.",
+   "description_pl": "Skaner QR / dokumentów.",
+   "impact": "The scanner app and its QR quick tile are gone. The camera can usually still read QR codes.",
+   "impact_pl": "Znika skaner i jego kafelek QR. Aparat zwykle nadal odczytuje kody QR."
+  },
+  {
+   "pkg": "com.miui.calculator",
+   "name": "Calculator",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Calculator app.",
+   "description_pl": "Kalkulator.",
+   "impact": "The calculator is gone (also from the notification shade shortcut). Install another calculator first.",
+   "impact_pl": "Znika kalkulator (także skrót w panelu powiadomień). Najpierw zainstaluj inny kalkulator."
+  },
+  {
+   "pkg": "com.miui.carlink",
+   "name": "CarWith",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Car connectivity.",
+   "description_pl": "Łączność z samochodem.",
+   "impact": "CarWith (Xiaomi's car connection) stops. Android Auto is not affected.",
+   "impact_pl": "CarWith (połączenie z samochodem Xiaomi) przestaje działać. Android Auto działa dalej."
+  },
+  {
+   "pkg": "com.miui.touchassistant",
+   "name": "Quick ball",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Floating quick-ball shortcut.",
+   "description_pl": "Pływający przycisk skrótów.",
+   "impact": "The floating Quick ball shortcut is gone.",
+   "impact_pl": "Znika pływający przycisk Quick ball."
+  },
+  {
+   "pkg": "com.miui.cleaner",
+   "name": "Cleaner",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Junk cleaner (HyperOS standalone).",
+   "description_pl": "Czyszczenie śmieci (osobna aplikacja HyperOS).",
+   "impact": "The Cleaner app is gone. Storage cleanup in Settings or Security may stop working on HyperOS.",
+   "impact_pl": "Znika aplikacja Czyszczenie. Czyszczenie pamięci w Ustawieniach lub Bezpieczeństwie może przestać działać na HyperOS."
+  },
+  {
+   "pkg": "com.miui.newmidrive",
+   "name": "Xiaomi Cloud Drive",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Cloud storage app.",
+   "description_pl": "Dysk w chmurze Xiaomi.",
+   "impact": "The Xiaomi Cloud Drive app is gone. Files already in the cloud stay there.",
+   "impact_pl": "Znika aplikacja Xiaomi Cloud Drive. Pliki w chmurze zostają."
+  },
+  {
+   "pkg": "com.xiaomi.smarthome",
+   "name": "Mi Home",
+   "category": "XIAOMI_APPS",
+   "safety": "ADVANCED",
+   "description": "Smart home app (preinstalled).",
+   "description_pl": "Inteligentny dom (preinstalowana).",
+   "impact": "Mi Home is gone: you can't control Xiaomi smart devices, and the smart home controls in quick settings disappear.",
+   "impact_pl": "Mi Home znika: nie sterujesz urządzeniami Xiaomi, znika sterowanie domem w szybkich ustawieniach."
+  },
+  {
+   "pkg": "com.baidu.input_mi",
+   "name": "Baidu IME (Xiaomi)",
+   "category": "INPUT",
+   "safety": "ADVANCED",
+   "description": "Keyboard. Install another keyboard first!",
+   "description_pl": "Klawiatura. Najpierw zainstaluj inną klawiaturę!",
+   "impact": "This keyboard is gone. If it's your only keyboard you'll have NO way to type, not even the lock-screen password. Install Gboard and set it as default first.",
+   "impact_pl": "Ta klawiatura znika. Jeśli to jedyna klawiatura, NIE wpiszesz niczego, nawet hasła ekranu blokady. Najpierw zainstaluj Gboard i ustaw jako domyślną."
+  },
+  {
+   "pkg": "com.sohu.inputmethod.sogou.xiaomi",
+   "name": "Sogou IME (Xiaomi)",
+   "category": "INPUT",
+   "safety": "ADVANCED",
+   "description": "Keyboard. Install another keyboard first!",
+   "description_pl": "Klawiatura. Najpierw zainstaluj inną klawiaturę!",
+   "impact": "This keyboard is gone. If it's your only keyboard you'll have NO way to type, not even the lock-screen password. Install Gboard and set it as default first.",
+   "impact_pl": "Ta klawiatura znika. Jeśli to jedyna klawiatura, NIE wpiszesz niczego, nawet hasła ekranu blokady. Najpierw zainstaluj Gboard i ustaw jako domyślną."
+  },
+  {
+   "pkg": "com.iflytek.inputmethod.miui",
+   "name": "iFlytek IME (Xiaomi)",
+   "category": "INPUT",
+   "safety": "ADVANCED",
+   "description": "Keyboard. Install another keyboard first!",
+   "description_pl": "Klawiatura. Najpierw zainstaluj inną klawiaturę!",
+   "impact": "This keyboard is gone. If it's your only keyboard you'll have NO way to type, not even the lock-screen password. Install Gboard and set it as default first.",
+   "impact_pl": "Ta klawiatura znika. Jeśli to jedyna klawiatura, NIE wpiszesz niczego, nawet hasła ekranu blokady. Najpierw zainstaluj Gboard i ustaw jako domyślną."
+  },
+  {
+   "pkg": "com.xiaomi.gamecenter",
+   "name": "Game Center",
+   "category": "GAMING",
+   "safety": "RECOMMENDED",
+   "description": "Xiaomi game store.",
+   "description_pl": "Sklep z grami Xiaomi.",
+   "impact": "The Xiaomi game store is gone. Games installed from elsewhere are not affected.",
+   "impact_pl": "Znika sklep z grami Xiaomi. Gry z innych źródeł działają normalnie."
+  },
+  {
+   "pkg": "com.xiaomi.gamecenter.sdk.service",
+   "name": "Game Center SDK",
+   "category": "GAMING",
+   "safety": "ADVANCED",
+   "description": "Login / payment service for Xiaomi game builds.",
+   "description_pl": "Logowanie / płatności dla gier w wersji Xiaomi.",
+   "impact": "Games installed from Xiaomi's game store (Xiaomi builds) can't log in or make purchases. Play Store games are not affected.",
+   "impact_pl": "Gry ze sklepu Xiaomi (wersje Xiaomi) nie zalogują się i nie zrobią zakupów. Gry ze Sklepu Play działają normalnie."
+  },
+  {
+   "pkg": "com.xiaomi.migameservice",
+   "name": "Game service",
+   "category": "GAMING",
+   "safety": "ADVANCED",
+   "description": "Game turbo helper service.",
+   "description_pl": "Usługa wspomagająca Game Turbo.",
+   "impact": "Game Turbo overlay features (toolbox, performance modes, recording) may stop.",
+   "impact_pl": "Funkcje nakładki Game Turbo (przybornik, tryby wydajności, nagrywanie) mogą przestać działać."
+  },
+  {
+   "pkg": "com.xiaomi.joyose",
+   "name": "Joyose",
+   "category": "GAMING",
+   "safety": "EXPERT",
+   "description": "Cloud tuning / thermal & game profiles. Removing may affect performance or heat.",
+   "description_pl": "Strojenie z chmury / profile termiczne i gier. Usunięcie może wpłynąć na wydajność lub temperaturę.",
+   "impact": "Cloud thermal and game profiles stop. The phone may run hotter or throttle differently in games; some models lose high refresh rate in games.",
+   "impact_pl": "Profile termiczne i gier z chmury przestają działać. Telefon może się bardziej grzać lub inaczej zwalniać w grach; niektóre modele tracą wysokie odświeżanie w grach."
+  },
+  {
+   "pkg": "com.xiaomi.market",
+   "name": "GetApps / App Store",
+   "category": "XIAOMI_SERVICES",
+   "safety": "EXPERT",
+   "description": "Xiaomi app store. Also updates some system apps on CN ROM.",
+   "description_pl": "Sklep z aplikacjami Xiaomi. Na ROM-ie CN aktualizuje też część aplikacji systemowych.",
+   "impact": "GetApps is gone: Xiaomi system apps (Security, Gallery, Camera…) stop getting updates on CN ROMs, and \"Open in app store\" links fail. Play Store is not affected.",
+   "impact_pl": "GetApps znika: aplikacje systemowe Xiaomi (Bezpieczeństwo, Galeria, Aparat…) przestają się aktualizować na ROM-ach CN, a linki do sklepu nie działają. Sklep Play działa dalej."
+  },
+  {
+   "pkg": "com.miui.cloudbackup",
+   "name": "Cloud backup",
+   "category": "XIAOMI_SERVICES",
+   "safety": "ADVANCED",
+   "description": "Xiaomi Cloud backup.",
+   "description_pl": "Kopia zapasowa Xiaomi Cloud.",
+   "impact": "Backups to Xiaomi Cloud stop, and you can't restore older Xiaomi Cloud backups.",
+   "impact_pl": "Kopie do Xiaomi Cloud przestają się tworzyć i nie przywrócisz starszych kopii z Xiaomi Cloud."
+  },
+  {
+   "pkg": "com.miui.cloudservice",
+   "name": "Xiaomi Cloud",
+   "category": "XIAOMI_SERVICES",
+   "safety": "EXPERT",
+   "description": "Cloud sync, Find Device. Removing disables Find Device.",
+   "description_pl": "Synchronizacja z chmurą, Znajdź urządzenie. Usunięcie wyłącza Znajdź urządzenie.",
+   "impact": "Xiaomi Cloud sync (contacts, gallery, notes) and Xiaomi's Find Device stop. If the phone is lost, you can't locate or wipe it through Xiaomi.",
+   "impact_pl": "Synchronizacja Xiaomi Cloud (kontakty, galeria, notatki) i Znajdź urządzenie Xiaomi przestają działać. Zgubionego telefonu nie zlokalizujesz ani nie wyczyścisz przez Xiaomi."
+  },
+  {
+   "pkg": "com.xiaomi.micloud.sdk",
+   "name": "Cloud SDK",
+   "category": "XIAOMI_SERVICES",
+   "safety": "EXPERT",
+   "description": "Support library for Xiaomi Cloud.",
+   "description_pl": "Biblioteka dla Xiaomi Cloud.",
+   "impact": "Everything that uses Xiaomi Cloud may stop syncing or crash on start.",
+   "impact_pl": "Wszystko, co korzysta z Xiaomi Cloud, może przestać się synchronizować lub zawieszać przy starcie."
+  },
+  {
+   "pkg": "com.milink.service",
+   "name": "Cast / MiLink",
+   "category": "XIAOMI_SERVICES",
+   "safety": "ADVANCED",
+   "description": "Screen casting & device interconnect.",
+   "description_pl": "Przesyłanie ekranu i łączenie urządzeń.",
+   "impact": "Screen casting to TVs, Xiaomi's device interconnect and some quick-settings tiles stop working.",
+   "impact_pl": "Przestaje działać przesyłanie ekranu na TV, łączenie urządzeń Xiaomi i niektóre kafelki szybkich ustawień."
+  },
+  {
+   "pkg": "com.xiaomi.mi_connect_service",
+   "name": "Mi Connect",
+   "category": "XIAOMI_SERVICES",
+   "safety": "EXPERT",
+   "description": "Xiaomi interconnectivity (share, continuity).",
+   "description_pl": "Łączność urządzeń Xiaomi (udostępnianie, ciągłość).",
+   "impact": "Xiaomi Share, Nearby / continuity with Xiaomi tablets, laptops and watches stop. Can affect Bluetooth pairing pop-ups.",
+   "impact_pl": "Przestaje działać Xiaomi Share, ciągłość z tabletami, laptopami i zegarkami Xiaomi. Może wpłynąć na okienka parowania Bluetooth."
+  },
+  {
+   "pkg": "com.miui.securityadd",
+   "name": "Security add-on",
+   "category": "XIAOMI_SERVICES",
+   "safety": "EXPERT",
+   "description": "Extra modules of the Security app.",
+   "description_pl": "Dodatkowe moduły aplikacji Bezpieczeństwo.",
+   "impact": "Parts of the Security app (scanner, cleanup, permissions screens, game turbo) may stop or crash.",
+   "impact_pl": "Części aplikacji Bezpieczeństwo (skaner, czyszczenie, ekrany uprawnień, game turbo) mogą przestać działać lub się zawieszać."
+  },
+  {
+   "pkg": "com.miui.audiomonitor",
+   "name": "Audio monitor",
+   "category": "XIAOMI_SERVICES",
+   "safety": "EXPERT",
+   "description": "Audio usage monitoring.",
+   "description_pl": "Monitorowanie użycia dźwięku.",
+   "impact": "Microphone / audio use indicators and some audio features may stop. Rarely, call or recording issues.",
+   "impact_pl": "Wskaźniki użycia mikrofonu / dźwięku i niektóre funkcje audio mogą przestać działać. Rzadko problemy z połączeniami lub nagrywaniem."
+  },
+  {
+   "pkg": "com.xiaomi.xmsf",
+   "name": "Xiaomi Service Framework",
+   "category": "XIAOMI_SERVICES",
+   "safety": "UNSAFE",
+   "description": "Mi Push. On CN ROMs most apps deliver notifications through it.",
+   "description_pl": "Mi Push. Na ROM-ach CN większość aplikacji dostarcza przez niego powiadomienia.",
+   "impact": "Most Chinese apps stop getting notifications (WeChat, QQ, Alipay, Xiaomi apps). Xiaomi account and cloud features also suffer. Not recommended.",
+   "impact_pl": "Większość chińskich aplikacji przestaje dostawać powiadomienia (WeChat, QQ, Alipay, aplikacje Xiaomi). Cierpią też konto i chmura Xiaomi. Niezalecane."
+  },
+  {
+   "pkg": "com.xiaomi.account",
+   "name": "Xiaomi Account",
+   "category": "XIAOMI_SERVICES",
+   "safety": "UNSAFE",
+   "description": "Account system. Breaks cloud, themes, store and more.",
+   "description_pl": "System kont. Psuje chmurę, motywy, sklep i więcej.",
+   "impact": "Xiaomi account sign-in breaks: cloud, themes, store, Find Device and Mi Home stop. Can make the phone ask for the account and fail during setup. Not recommended.",
+   "impact_pl": "Logowanie do konta Xiaomi przestaje działać: chmura, motywy, sklep, Znajdź urządzenie i Mi Home. Może powodować błędy przy konfiguracji telefonu. Niezalecane."
+  },
+  {
+   "pkg": "com.miui.powerkeeper",
+   "name": "Battery & performance",
+   "category": "XIAOMI_SERVICES",
+   "safety": "UNSAFE",
+   "description": "Power management. Removal can cause drain or crashes.",
+   "description_pl": "Zarządzanie energią. Usunięcie może powodować drenaż lub awarie.",
+   "impact": "Battery management and app background rules stop: faster drain, overheating, battery settings screens crash. This app's Background tab also stops working. Not recommended.",
+   "impact_pl": "Zarządzanie baterią i zasady pracy w tle przestają działać: szybszy drenaż, grzanie, zawieszanie ekranów baterii. Karta Praca w tle tej aplikacji też przestaje działać. Niezalecane."
+  },
+  {
+   "pkg": "com.miui.guardprovider",
+   "name": "Guard provider",
+   "category": "XIAOMI_SERVICES",
+   "safety": "UNSAFE",
+   "description": "Security scan provider used by Security app.",
+   "description_pl": "Dostawca skanowania używany przez Bezpieczeństwo.",
+   "impact": "The Security app's virus scan and app install checks fail, and Security may crash. Not recommended.",
+   "impact_pl": "Skanowanie wirusów i sprawdzanie instalacji w aplikacji Bezpieczeństwo przestają działać, a aplikacja może się zawieszać. Niezalecane."
+  }
+ ],
+ "protected": [
+  "android",
+  "com.android.systemui",
+  "com.android.settings",
+  "com.android.phone",
+  "com.android.shell",
+  "com.android.providers.settings",
+  "com.android.providers.telephony",
+  "com.android.providers.media",
+  "com.android.providers.contacts",
+  "com.android.providers.downloads",
+  "com.android.permissioncontroller",
+  "com.google.android.permissioncontroller",
+  "com.android.packageinstaller",
+  "com.google.android.packageinstaller",
+  "com.miui.packageinstaller",
+  "com.android.inputdevices",
+  "com.android.location.fused",
+  "com.android.networkstack",
+  "com.google.android.networkstack",
+  "com.android.webview",
+  "com.google.android.webview",
+  "com.android.se",
+  "com.miui.home",
+  "com.miui.system",
+  "com.miui.rom",
+  "com.miui.core",
+  "com.miui.securitycenter",
+  "com.miui.securitycore",
+  "com.lbe.security.miui",
+  "com.xiaomi.misettings",
+  "com.miui.systemui.plugin",
+  "com.xiaomi.finddevice",
+  "moe.shizuku.privileged.api",
+  "io.github.bortokox.xiaomiutilitytool"
+ ]
 }
