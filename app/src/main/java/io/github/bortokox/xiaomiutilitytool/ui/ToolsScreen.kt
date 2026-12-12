@@ -57,9 +57,9 @@ fun ToolsScreen(ui: UiState, vm: MainViewModel) {
         if (t.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         AboutCard(ui, vm)
         UpdateWatchCard(ui, vm)
+        AutoBackupCard(ui, vm)
         DefaultAppsCard(ui, vm)
         DisplayCard(ui, vm)
-        GoogleCard(ui, vm)
         HiddenSettingsCard(vm)
         Spacer(Modifier.size(24.dp))
     }
@@ -209,32 +209,6 @@ private fun DisplayCard(ui: UiState, vm: MainViewModel) {
 }
 
 // ---------------------------------------------------------------- Google
-
-@Composable
-private fun GoogleCard(ui: UiState, vm: MainViewModel) {
-    val apps = ui.apps.associateBy { it.pkg }
-    Section(
-        str(R.string.tools_google),
-        str(R.string.tools_google_desc),
-    ) {
-        ToolsRepository.GOOGLE_PACKAGES.forEach { (pkg, name) ->
-            val a = apps[pkg]
-            val (state, color) = when {
-                a == null -> str(R.string.google_not_in_rom) to Color.Gray
-                a.status == AppStatus.REMOVED -> str(R.string.badge_removed) to Color(0xFFC62828)
-                a.status == AppStatus.DISABLED -> str(R.string.badge_disabled) to Color(0xFFEF6C00)
-                a.suspended -> str(R.string.badge_frozen) to Color(0xFFEF6C00)
-                else -> str(R.string.google_enabled) to Color(0xFF2E7D32)
-            }
-            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(name, Modifier.weight(1f))
-                Badge(state, color)
-            }
-        }
-        Spacer(Modifier.size(6.dp))
-        Button(onClick = { vm.enableGoogle() }) { Text(str(R.string.google_enable)) }
-    }
-}
 
 // ---------------------------------------------------------------- Hidden settings
 

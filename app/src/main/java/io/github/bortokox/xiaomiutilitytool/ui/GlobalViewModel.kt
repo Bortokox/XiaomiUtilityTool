@@ -5,6 +5,12 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.bortokox.xiaomiutilitytool.data.ActionResult
 import io.github.bortokox.xiaomiutilitytool.data.AppItem
+import io.github.bortokox.xiaomiutilitytool.data.AppRepository
+import io.github.bortokox.xiaomiutilitytool.data.CheckId
+import io.github.bortokox.xiaomiutilitytool.data.CheckItem
+import io.github.bortokox.xiaomiutilitytool.data.CheckState
+import io.github.bortokox.xiaomiutilitytool.data.FixKind
+import io.github.bortokox.xiaomiutilitytool.data.GoogleChecklist
 import io.github.bortokox.xiaomiutilitytool.data.FirstDay
 import io.github.bortokox.xiaomiutilitytool.data.GlobalRepository
 import io.github.bortokox.xiaomiutilitytool.data.HourFormat
@@ -25,10 +31,14 @@ data class GlobalState(
     val busy: Boolean = false,
     val progress: Pair<Int, Int>? = null,
     val results: List<ActionResult>? = null,
+    val checks: List<CheckItem>? = null,
+    val checksLoading: Boolean = false,
 )
 
 class GlobalViewModel(app: Application) : AndroidViewModel(app) {
-    val repo = GlobalRepository(app, PowerRepository(android.os.Process.myUid() / 100_000))
+    private val power = PowerRepository(android.os.Process.myUid() / 100_000)
+    val repo = GlobalRepository(app, power)
+    private val checklist = GoogleChecklist(app, AppRepository(app), power, repo)
     private val _state = MutableStateFlow(GlobalState())
     val state: StateFlow<GlobalState> = _state
 
@@ -64,6 +74,28 @@ class GlobalViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(busy = true) }
         val r = repo.setGlobalNetwork(enable)
         _state.update { it.copy(busy = false, results = listOf(r), network = repo.networkDefaults()) }
+    }
+
+    fun runChecks(apps: List<AppItem>) = viewModelScope.launch {
+        if (apps.isEmpty() || _state.value.checksLoading) return@launch
+        _state.update { it.copy(checksLoading = true) }
+        val c = runCatching { checklist.run(apps) }.getOrNull()
+        _state.update { it.copy(checksLoading = false, checks = c ?: it.checks) }
+    }
+
+    /** Fixes [ids] (all fixable automatic checks when null), then [onDone] reloads the app list. */
+    fun fixChecks(apps: List<AppItem>, ids: List<CheckId>?, onDone: () -> Unit) = viewModelScope.launch {
+        val todo = ids ?: _state.value.checks.orEmpty()
+            .filter { it.fixable && it.state != CheckState.OK && it.id.fix == FixKind.AUTO }.map { it.id }
+        if (todo.isEmpty()) return@launch
+        _state.update { it.copy(busy = true, progress = 0 to todo.size) }
+        val results = ArrayList<ActionResult>()
+        todo.forEachIndexed { i, id ->
+            results += checklist.fix(id, apps)
+            _state.update { it.copy(progress = (i + 1) to todo.size) }
+        }
+        _state.update { it.copy(busy = false, progress = null, results = results, network = repo.networkDefaults()) }
+        onDone()
     }
 
     fun dismissResults() = _state.update { it.copy(results = null) }

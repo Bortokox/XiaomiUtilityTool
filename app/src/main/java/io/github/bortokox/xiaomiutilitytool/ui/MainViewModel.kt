@@ -53,6 +53,7 @@ enum class Tab(@StringRes private val titleRes: Int) {
     BLOAT(R.string.tab_bloat), ALL(R.string.tab_all), REMOVED(R.string.tab_removed), POWER(R.string.tab_power),
     LANGUAGE(R.string.tab_language), PERMS(R.string.tab_perms), TOOLS(R.string.tab_tools),
     TRANSLATE(R.string.tab_translate), GLOBAL(R.string.tab_global), PRIVACY(R.string.tab_privacy),
+    CHANNELS(R.string.tab_channels),
     ;
 
     val title: String get() = str(titleRes)
@@ -221,21 +222,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!r.ok) _ui.update { it.copy(message = "${h.title}: ${r.message}") }
     }
 
-    /** Re-installs / enables / unfreezes the core Google packages that exist on the ROM. */
-    fun enableGoogle() = viewModelScope.launch {
-        val apps = _ui.value.apps.associateBy { it.pkg }
-        val results = ToolsRepository.GOOGLE_PACKAGES.map { (pkg, name) ->
-            val item = apps[pkg]
-            when {
-                item == null -> ActionResult(pkg, str(R.string.enable_fmt, name), false, str(R.string.google_not_included))
-                item.status == AppStatus.INSTALLED && !item.suspended -> ActionResult(pkg, str(R.string.enable_fmt, name), true, str(R.string.already_enabled))
-                else -> repo.apply(item, Action.RESTORE)
-            }
-        }
-        _ui.update { it.copy(lastResults = results) }
-        reload()
-    }
-
     fun reload() = viewModelScope.launch {
         if (ShizukuShell.state.value != ShizukuState.READY) return@launch
         _ui.update { it.copy(loading = true, error = null) }
@@ -340,6 +326,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setNotifyUpdates(on: Boolean) {
         watch.notify = on
         _ui.update { it.copy(notifyUpdates = on) }
+    }
+
+    /** Autostart + no battery restrictions for this app, so scheduled backups run on MIUI. */
+    fun allowOwnBackground() = viewModelScope.launch {
+        val pkg = getApplication<Application>().packageName
+        val r = listOf(PowerOption.AUTOSTART, PowerOption.NO_RESTRICTIONS).map { powerRepo.apply(pkg, it, true) }
+        _ui.update { it.copy(lastResults = r) }
     }
 
     /** MIUI blocks boot broadcasts for apps without Autostart; the update reminder needs one. */
@@ -582,7 +575,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         a.bloat.safety in s.safetyFilter
                     Tab.ALL -> a.status != AppStatus.REMOVED && (!s.showSystemOnly || a.isSystem)
                     Tab.REMOVED -> a.status != AppStatus.INSTALLED || a.suspended
-                    Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL, Tab.PRIVACY -> false
+                    Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL, Tab.PRIVACY, Tab.CHANNELS -> false
                     Tab.POWER, Tab.LANGUAGE, Tab.PERMS -> a.status != AppStatus.REMOVED && (s.powerIncludeSystem || !a.isSystem)
                 }
             }

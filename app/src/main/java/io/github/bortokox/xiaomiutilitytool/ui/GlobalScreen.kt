@@ -38,6 +38,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.bortokox.xiaomiutilitytool.R
 import io.github.bortokox.xiaomiutilitytool.data.AppChoice
+import io.github.bortokox.xiaomiutilitytool.data.CheckId
+import io.github.bortokox.xiaomiutilitytool.data.CheckState
+import io.github.bortokox.xiaomiutilitytool.data.FixKind
+import androidx.compose.foundation.layout.width
 import io.github.bortokox.xiaomiutilitytool.data.FirstDay
 import io.github.bortokox.xiaomiutilitytool.data.GlobalRepository
 import io.github.bortokox.xiaomiutilitytool.data.HourFormat
@@ -47,7 +51,7 @@ import io.github.bortokox.xiaomiutilitytool.util.str
 import java.util.Locale
 
 @Composable
-fun GlobalScreen(ui: UiState) {
+fun GlobalScreen(ui: UiState, main: MainViewModel) {
     val vm: GlobalViewModel = viewModel()
     val s by vm.state.collectAsState()
 
@@ -57,6 +61,7 @@ fun GlobalScreen(ui: UiState) {
             if (p != null && p.second > 0) LinearProgressIndicator(progress = { p.first.toFloat() / p.second }, modifier = Modifier.fillMaxWidth())
             else LinearProgressIndicator(Modifier.fillMaxWidth())
         }
+        GoogleChecklistCard(ui, s, vm, main)
         LanguageCard(s, vm)
         NotificationsCard(ui, s, vm)
         NetworkCard(s, vm)
@@ -160,5 +165,75 @@ private fun NetworkCard(s: GlobalState, vm: GlobalViewModel) {
             OutlinedButton(onClick = { vm.setNetwork(false) }, enabled = !s.busy) { Text(str(R.string.gl_net_restore)) }
         }
         Text(str(R.string.gl_net_note, GlobalRepository.NTP), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun GoogleChecklistCard(ui: UiState, s: GlobalState, vm: GlobalViewModel, main: MainViewModel) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(ui.apps) { vm.runChecks(ui.apps) }
+    // Account and location are changed in Settings: check again when the user comes back.
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val apps by androidx.compose.runtime.rememberUpdatedState(ui.apps)
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) vm.runChecks(apps)
+        }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+    Section(str(R.string.gc_title), str(R.string.gc_desc)) {
+        val checks = s.checks
+        if (checks == null) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            return@Section
+        }
+        val ok = checks.count { it.state == CheckState.OK }
+        Text(
+            str(R.string.gc_summary, ok, checks.size),
+            fontWeight = FontWeight.Medium,
+            color = if (ok == checks.size) Color(0xFF2E7D32) else MaterialTheme.colorScheme.onSurface,
+        )
+        if (s.checksLoading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 2.dp))
+        checks.forEach { c ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    when (c.state) { CheckState.OK -> "✓"; CheckState.WARN -> "!"; CheckState.FAIL -> "✗" },
+                    color = when (c.state) {
+                        CheckState.OK -> Color(0xFF2E7D32); CheckState.WARN -> Color(0xFFEF6C00); CheckState.FAIL -> MaterialTheme.colorScheme.error
+                    },
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.width(22.dp),
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(str(c.id.titleRes), style = MaterialTheme.typography.bodyMedium)
+                    Text(c.detail, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (c.state != CheckState.OK && c.fixable) {
+                    when (c.id.fix) {
+                        FixKind.AUTO -> TextButton(onClick = { vm.fixChecks(ui.apps, listOf(c.id)) { main.reload() } }, enabled = !s.busy) {
+                            Text(str(R.string.gc_fix))
+                        }
+                        FixKind.OPEN_SETTINGS -> TextButton(onClick = {
+                            val i = if (c.id == CheckId.ACCOUNT) {
+                                android.content.Intent(android.provider.Settings.ACTION_ADD_ACCOUNT)
+                                    .putExtra(android.provider.Settings.EXTRA_ACCOUNT_TYPES, arrayOf("com.google"))
+                            } else android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                            runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        }) { Text(str(R.string.gc_open)) }
+                        FixKind.NONE -> {}
+                    }
+                }
+            }
+        }
+        val autoFixes = checks.count { it.state != CheckState.OK && it.fixable && it.id.fix == FixKind.AUTO }
+        Spacer(Modifier.size(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { vm.fixChecks(ui.apps, null) { main.reload() } }, enabled = !s.busy && autoFixes > 0) {
+                Text(str(R.string.gc_fix_all, autoFixes))
+            }
+            OutlinedButton(onClick = { vm.runChecks(ui.apps) }, enabled = !s.checksLoading) { Text(str(R.string.gc_recheck)) }
+        }
+        Text(str(R.string.gc_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -160,12 +160,6 @@ class ToolsRepository(private val context: Context, private val userId: Int) {
     }
 
     companion object {
-        val GOOGLE_PACKAGES get() = listOf(
-            "com.google.android.gms" to str(R.string.google_gms),
-            "com.google.android.gsf" to str(R.string.google_gsf),
-            "com.android.vending" to str(R.string.google_vending),
-        )
-
         val HIDDEN = listOf(
             HiddenSetting(R.string.hs_autostart, R.string.hs_autostart_d,
                 listOf("-n com.miui.securitycenter/com.miui.permcenter.autostart.AutoStartManagementActivity")),

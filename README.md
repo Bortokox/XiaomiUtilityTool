@@ -8,9 +8,9 @@ The app is organised in four sections (bottom bar), each with a short explanatio
 | Section | Contains |
 |---|---|
 | **Apps** | Debloat (curated bloat list with Quick select presets) · All apps · Removed (restore) |
-| **Control** | Background (whitelist, Autostart, no restrictions, lock in Recents) · Permissions (incl. firewall) · Language (per app) |
+| **Control** | Background (whitelist, Autostart, no restrictions, lock in Recents) · Permissions (incl. firewall) · Channels (notification channels) · Language (per app) |
 | **Translate** | On-screen translator · notification translator · phrasebook · APK translator |
-| **System** | Global ROM (system language, notifications, network) · Ads & privacy (ad killer, Private DNS) · Tools (re-apply after system updates, default apps, display, Google, hidden settings) |
+| **System** | Global ROM (Google setup checklist, system language, notifications, network) · Ads & privacy (ad killer, Private DNS) · Tools (re-apply after system updates, automatic backup, default apps, display, hidden settings) |
 
 Install APK, backup/restore and help are in the ⋮ menu. Translate works even before Shizuku is connected.
 
@@ -25,6 +25,9 @@ Install APK, backup/restore and help are in the ⋮ menu. Translate works even b
 - **Presets** on the Bloatware tab: **Safe**, **Balanced** or **Aggressive** select the matching apps in one tap.
 - **Freeze**: suspend apps (`pm suspend`) instead of removing them; they stay installed but can't run. Unfreeze from the Removed tab.
 - **Firewall**: block internet access per app (Permissions tab → Internet), no VPN or root. Android clears the rules at reboot; the app re-applies them when you open it.
+- **Google setup checklist**: checks Play services and Play Store (installed, turned on, version), a Google account (only the count is read), background permission for Google services, their runtime permissions (location, contacts, phone, notifications, Bluetooth…), location, Google backup and network servers. One tap fixes everything that can be fixed through Shizuku (restore packages, whitelist/Autostart/no restrictions, `pm grant`, `bmgr enable` + Google transport, Google network servers); account and location open the right Settings screen.
+- **Notification channels**: every app's channels in one list with Chinese names translated (phrasebook, plus the offline model when downloaded). Switch channels off one by one, mute a whole app, or "Mute promotional channels" to silence everything that looks like ads, recommendations or news. The previous level is remembered and restored when a channel is switched back on. Tap a channel for its system settings page.
+- **Automatic backup**: daily or weekly, writes the snapshot as a regular backup file to a folder you choose (e.g. one synced to the cloud), keeps the last 3/5/10 automatic files and never touches other files. Restore with ⋮ → Restore app list.
 - **Ad killer**: switches off MIUI's system ads and trackers in one tap. Removes the ad / analytics components (MSA, analytics and A/B testing, content feeds and Taplus, Quick Apps, wallpaper carousel, feedback uploaders) and blocks internet for system apps that show downloaded ads (Cleaner; optionally File Manager, Music, Video, Themes). Optionally also switches Private DNS to AdGuard. "Bring back" undoes it. The firewall refuses packages that share a UID with other system packages, so a block can never take core system components offline.
 - **Private DNS presets**: ad blocking (AdGuard, Mullvad Adblock), family, malware blocking (Quad9, Cloudflare Security) and unfiltered (Cloudflare, Google, Mullvad) servers, or any custom hostname (e.g. NextDNS). Every server is tested over DNS-over-TLS (port 853, certificate checked) before it is applied, so a server your network blocks can't leave the phone without internet. "Test speed" measures all of them.
 - **Re-apply after system updates**: the app keeps a snapshot of your changes (removed / disabled apps, background settings, app languages, Private DNS and network settings) for the current system build. HyperOS / MIUI updates often bring removed apps back or reset settings; on the first start after an update a banner lists what was undone and re-applies it in one tap. Optional notification after the first boot on the new build (needs Autostart for this app on MIUI). Backups now include these system settings too.
@@ -62,6 +65,8 @@ Install APK, backup/restore and help are in the ⋮ menu. Translate works even b
 | Default apps | `cmd role add-role-holder`, `ime set` |
 | Private DNS | `settings put global private_dns_specifier` / `private_dns_mode` (after a TLS test to port 853) |
 | Update check | compares `Build.FINGERPRINT` with the snapshot's build |
+| Notification channels | `INotificationManager.getNotificationChannelsForPackage` / `updateNotificationChannelForPackage`, run as the shell user with `app_process` (needs `STATUS_BAR_SERVICE`, which the shell holds) |
+| Google backup | `bmgr enable true`, `bmgr transport com.google.android.gms/.backup.BackupTransportService` |
 | Display | `settings put global *_animation_scale`, `wm density`, `settings put system peak_refresh_rate` / `min_refresh_rate` |
 | Install APK | `pm install-create` → `pm install-write` (each split) → `pm install-commit` |
 | No restrictions | `appops RUN_IN_BACKGROUND/RUN_ANY_IN_BACKGROUND allow`, `am set-standby-bucket active`, MIUI PowerKeeper `bgControl=noRestrict` |

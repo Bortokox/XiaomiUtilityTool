@@ -259,7 +259,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (ui.tab !in setOf(Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL, Tab.PRIVACY)) Filters(ui, vm, visible)
+                    if (ui.tab !in setOf(Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL, Tab.PRIVACY, Tab.CHANNELS)) Filters(ui, vm, visible)
                     if (ui.running && ui.progress != null && ui.progress!!.second > 0) {
                         val (done, total) = ui.progress!!
                         LinearProgressIndicator(
@@ -272,8 +272,9 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     when {
                         ui.tab == Tab.TOOLS -> ToolsScreen(ui, vm)
                         ui.tab == Tab.TRANSLATE -> TranslateScreen(ui, vm, shizuku)
-                        ui.tab == Tab.GLOBAL -> GlobalScreen(ui)
+                        ui.tab == Tab.GLOBAL -> GlobalScreen(ui, vm)
                         ui.tab == Tab.PRIVACY -> PrivacyScreen(ui, vm)
+                        ui.tab == Tab.CHANNELS -> ChannelsScreen(ui)
                         ui.loading && ui.apps.isEmpty() -> Centered { CircularProgressIndicator() }
                         ui.error != null -> Centered {
                             Text(stringResource(R.string.error_fmt, ui.error ?: ""), color = MaterialTheme.colorScheme.error)
@@ -769,7 +770,7 @@ private fun openShizuku(ctx: Context) {
 /** Bottom navigation: similar actions grouped together. */
 enum class Section(@StringRes val labelRes: Int, val icon: ImageVector, val tabs: List<Tab>, val needsShizuku: Boolean = true) {
     APPS(R.string.sec_apps, Icons.Default.Apps, listOf(Tab.BLOAT, Tab.ALL, Tab.REMOVED)),
-    CONTROL(R.string.sec_control, Icons.Default.Tune, listOf(Tab.POWER, Tab.PERMS, Tab.LANGUAGE)),
+    CONTROL(R.string.sec_control, Icons.Default.Tune, listOf(Tab.POWER, Tab.PERMS, Tab.CHANNELS, Tab.LANGUAGE)),
     TRANSLATE(R.string.sec_translate, Icons.Default.Translate, listOf(Tab.TRANSLATE), needsShizuku = false),
     SYSTEM(R.string.sec_system, Icons.Default.PhoneAndroid, listOf(Tab.GLOBAL, Tab.PRIVACY, Tab.TOOLS)),
     ;
@@ -792,6 +793,7 @@ private fun tabHint(t: Tab): String = stringResource(
         Tab.GLOBAL -> R.string.hint_global
         Tab.TOOLS -> R.string.hint_tools
         Tab.PRIVACY -> R.string.hint_privacy
+        Tab.CHANNELS -> R.string.hint_channels
     }
 )
 
