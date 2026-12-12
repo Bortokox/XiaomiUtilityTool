@@ -139,7 +139,13 @@ class PowerRepository(private val userId: Int) {
     }
 
     /** Apply or revert one option for one package. */
-    suspend fun apply(pkg: String, option: PowerOption, enable: Boolean): ActionResult {
+    suspend fun apply(pkg: String, option: PowerOption, enable: Boolean): ActionResult =
+        ActivityLog.record(
+            applyRaw(pkg, option, enable),
+            Undo.of(Undo.POWER, "pkg" to pkg, "option" to option.name, "enable" to !enable),
+        )
+
+    private suspend fun applyRaw(pkg: String, option: PowerOption, enable: Boolean): ActionResult {
         val label = (if (enable) "Enable " else "Disable ") + option.label
         if (!pkgRe.matches(pkg)) return ActionResult(pkg, label, false, "Invalid package name")
         val u = userId

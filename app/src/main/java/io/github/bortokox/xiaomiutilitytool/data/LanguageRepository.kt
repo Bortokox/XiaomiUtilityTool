@@ -93,6 +93,13 @@ class LanguageRepository(private val context: Context, private val userId: Int) 
 
     /** Sets [tag] for [pkg]; null resets the app to the system language. */
     suspend fun set(pkg: String, tag: String?): ActionResult {
+        val before = if (pkgRe.matches(pkg)) load(listOf(pkg))[pkg] else null
+        val r = setRaw(pkg, tag)
+        val undo = before?.let { Undo.of(Undo.LANG, "pkg" to pkg, "tag" to it.split(',').first().trim()) }
+        return ActivityLog.record(r, undo)
+    }
+
+    private suspend fun setRaw(pkg: String, tag: String?): ActionResult {
         val label = if (tag == null) "Reset language" else "Language ${Language.describe(tag)}"
         if (!pkgRe.matches(pkg)) return ActionResult(pkg, label, false, "Invalid package name")
         if (tag != null && !tagRe.matches(tag)) return ActionResult(pkg, label, false, "Invalid language tag")

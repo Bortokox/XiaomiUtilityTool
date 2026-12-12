@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -57,6 +58,9 @@ fun ToolsScreen(ui: UiState, vm: MainViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
         if (t.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         AppBanner(Modifier.padding(vertical = 6.dp))
+        FilledTonalButton(onClick = vm::openWizard, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Text(str(R.string.wizard_open))
+        }
         AboutCard(ui, vm)
         UpdateWatchCard(ui, vm)
         AutoBackupCard(ui, vm)

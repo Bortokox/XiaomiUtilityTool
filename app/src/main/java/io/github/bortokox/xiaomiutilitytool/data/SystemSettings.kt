@@ -34,6 +34,6 @@ object SystemSettings {
         val label = str(R.string.setting_action, key, value)
         if (!valid(key, value)) return ActionResult(key, label, false, "Invalid value")
         val r = ShizukuShell.exec("settings put global $key '$value'")
-        return ActionResult(key, label, r.ok, r.output.ifBlank { if (r.ok) "Done" else "exit ${r.exitCode}" })
+        return ActivityLog.record(ActionResult(key, label, r.ok, r.output.ifBlank { if (r.ok) "Done" else "exit ${r.exitCode}" }))
     }
 }

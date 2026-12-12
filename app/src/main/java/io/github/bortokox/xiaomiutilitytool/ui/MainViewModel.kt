@@ -36,6 +36,8 @@ import io.github.bortokox.xiaomiutilitytool.data.PowerOption
 import io.github.bortokox.xiaomiutilitytool.data.PowerRepository
 import io.github.bortokox.xiaomiutilitytool.data.PowerStatus
 import io.github.bortokox.xiaomiutilitytool.data.Safety
+import io.github.bortokox.xiaomiutilitytool.data.Replacements
+import io.github.bortokox.xiaomiutilitytool.data.Suggestion
 import io.github.bortokox.xiaomiutilitytool.shell.ShizukuShell
 import io.github.bortokox.xiaomiutilitytool.shell.ShizukuState
 import kotlinx.coroutines.Dispatchers
@@ -116,6 +118,9 @@ data class UiState(
     val snapshot: Backup? = null,
     val notifyUpdates: Boolean = true,
     val message: String? = null,
+    /** Global alternatives for apps just removed; shown after the results dialog. */
+    val suggestions: List<Suggestion>? = null,
+    val wizardOpen: Boolean = false,
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -129,13 +134,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val installer = ApkInstaller(app, repo.userId)
     private val watch = UpdateWatch(app)
     private val snapshotLock = Mutex()
+    private val prefs = app.getSharedPreferences("main", android.content.Context.MODE_PRIVATE)
 
     private val _ui = MutableStateFlow(UiState())
     val ui: StateFlow<UiState> = _ui
     val shizuku: StateFlow<ShizukuState> = ShizukuShell.state
 
     init {
-        _ui.update { it.copy(snapshot = watch.snapshot(), notifyUpdates = watch.notify) }
+        _ui.update {
+            it.copy(snapshot = watch.snapshot(), notifyUpdates = watch.notify,
+                wizardOpen = !prefs.getBoolean(KEY_WIZARD, false) && watch.snapshot() == null)
+        }
         onlineList.loadCached()?.let { n -> _ui.update { it.copy(bloatListStatus = str(R.string.list_cached, n)) } }
         refreshBloatList(silent = true)
         checkUpdate(silent = true)
@@ -583,9 +592,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             .toList()
     }
 
-    fun run(action: Action) = viewModelScope.launch {
+    fun run(action: Action) {
         val s = _ui.value
-        val targets = s.apps.filter { it.pkg in s.selected }
+        runOn(s.apps.filter { it.pkg in s.selected }, action)
+    }
+
+    /** Applies [action] to [targets]; after removing apps, suggests global replacements. */
+    fun runOn(targets: List<AppItem>, action: Action, onDone: (List<ActionResult>) -> Unit = {}) = viewModelScope.launch {
         if (targets.isEmpty()) return@launch
         _ui.update { it.copy(running = true, progress = 0 to targets.size) }
         val results = mutableListOf<ActionResult>()
@@ -593,10 +606,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             results += repo.apply(item, action)
             _ui.update { it.copy(progress = (i + 1) to targets.size) }
         }
-        _ui.update { it.copy(running = false, progress = null, selected = emptySet(), lastResults = results) }
+        val removed = if (action == Action.REMOVE || action == Action.DISABLE) {
+            val ok = results.filter { it.ok }.map { it.pkg }.toSet()
+            targets.filter { it.pkg in ok }
+        } else emptyList()
+        val suggestions = withContext(Dispatchers.Default) { Replacements.suggest(getApplication(), removed) }
+        _ui.update {
+            it.copy(running = false, progress = null, selected = emptySet(), lastResults = results,
+                suggestions = suggestions.takeIf { s -> s.isNotEmpty() })
+        }
         reload()
+        onDone(results)
     }
+
+    fun openWizard() = _ui.update { it.copy(wizardOpen = true) }
+
+    fun closeWizard() {
+        prefs.edit().putBoolean(KEY_WIZARD, true).apply()
+        _ui.update { it.copy(wizardOpen = false, suggestions = null) }
+    }
+
+    fun dismissSuggestions() = _ui.update { it.copy(suggestions = null) }
 
     fun restoreScriptForRemoved(): String =
         repo.restoreScript(_ui.value.apps.filter { it.status != AppStatus.INSTALLED }.map { it.pkg })
+
+    private companion object {
+        const val KEY_WIZARD = "wizard_shown"
+    }
 }

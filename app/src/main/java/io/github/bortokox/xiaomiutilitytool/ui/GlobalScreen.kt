@@ -32,6 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,6 +65,7 @@ fun GlobalScreen(ui: UiState, main: MainViewModel) {
         }
         GoogleChecklistCard(ui, s, vm, main)
         LanguageCard(s, vm)
+        Section(str(R.string.rg_title), str(R.string.rg_desc)) { RegionContent(s, vm) }
         NotificationsCard(ui, s, vm)
         NetworkCard(s, vm)
         Spacer(Modifier.size(24.dp))
@@ -117,6 +120,38 @@ private fun LanguageCard(s: GlobalState, vm: GlobalViewModel) {
         Text(str(R.string.gl_lang_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+/** Phone country (from the system locale) and the ROM region; used by the Global tab and the wizard. */
+@Composable
+internal fun RegionContent(s: GlobalState, vm: GlobalViewModel) {
+    val ctx = LocalContext.current
+    val current = remember(s.systemLocales) { vm.repo.systemRegion() }
+    val countries = remember {
+        GlobalRepository.COUNTRIES.map { cc -> AppChoice(cc, "${GlobalRepository.flag(cc)} ${countryName(cc)}") }
+            .sortedBy { it.label.substringAfter(' ').lowercase() }
+    }
+    var picked by remember(current) { mutableStateOf(current.takeIf { it.isNotEmpty() && it != "CN" } ?: "PL") }
+
+    Text(
+        str(R.string.rg_current, if (current.isEmpty()) "—" else "${GlobalRepository.flag(current)} ${countryName(current)}"),
+        style = MaterialTheme.typography.bodySmall,
+    )
+    s.romRegion?.let {
+        Text(str(R.string.rg_rom, it), style = MaterialTheme.typography.bodySmall,
+            color = if (it == "CN") Color(0xFFEF6C00) else MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Picker(str(R.string.rg_country), countries.firstOrNull { it.pkg == picked }?.label ?: picked, countries) { picked = it.pkg }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = { vm.setRegion(picked) }, enabled = !s.busy && picked != current) { Text(str(R.string.apply)) }
+        OutlinedButton(onClick = {
+            vm.openRegionSettings { Toast.makeText(ctx, str(R.string.rg_open_failed), Toast.LENGTH_LONG).show() }
+        }) { Text(str(R.string.rg_open)) }
+    }
+    Text(str(R.string.rg_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+private fun countryName(cc: String): String =
+    Locale.Builder().setRegion(cc).build().displayCountry.ifBlank { cc }
 
 @Composable
 private fun NotificationsCard(ui: UiState, s: GlobalState, vm: GlobalViewModel) {

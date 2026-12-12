@@ -107,9 +107,13 @@ class ChannelRepository(private val context: Context) {
             val s = status["${a.pkg} ${encode(c.id)}"] ?: "no answer"
             val ok = s == "OK"
             if (ok && mute && c.importance > 0) prefs.edit().putInt(key(a.pkg, c.id), c.importance).apply()
-            ActionResult(
-                a.pkg, "${a.label}: ${c.name.ifBlank { c.id }} → " + str(if (target == 0) R.string.ch_muted else R.string.ch_on),
-                ok, if (ok) str(R.string.ch_done) else s,
+            ActivityLog.record(
+                ActionResult(
+                    a.pkg, "${a.label}: ${c.name.ifBlank { c.id }} → " + str(if (target == 0) R.string.ch_muted else R.string.ch_on),
+                    ok, if (ok) str(R.string.ch_done) else s,
+                ),
+                Undo.of(Undo.CHANNEL, "pkg" to a.pkg, "label" to a.label, "id" to c.id, "name" to c.name,
+                    "mute" to !mute, "importance" to target),
             )
         }
     }

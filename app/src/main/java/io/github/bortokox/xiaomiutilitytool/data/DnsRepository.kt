@@ -64,6 +64,14 @@ class DnsRepository {
 
     /** host == null: off; "" : automatic; otherwise that hostname. */
     suspend fun set(host: String?): ActionResult {
+        val before = runCatching { current() }.getOrNull()
+        return ActivityLog.record(
+            setRaw(host),
+            before?.let { Undo.of(Undo.DNS, "mode" to it.mode, "host" to it.host) },
+        )
+    }
+
+    private suspend fun setRaw(host: String?): ActionResult {
         val label = str(R.string.dns_action, when (host) {
             null -> str(R.string.off)
             "" -> str(R.string.dns_automatic)

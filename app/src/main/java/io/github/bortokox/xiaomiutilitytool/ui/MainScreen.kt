@@ -67,6 +67,8 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -121,6 +123,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
     var showHelp by rememberSaveable { mutableStateOf(false) }
     var showLanguage by rememberSaveable { mutableStateOf(false) }
     var infoApp by remember { mutableStateOf<AppItem?>(null) }
+    var showLog by rememberSaveable { mutableStateOf(false) }
     var pendingAction by remember { mutableStateOf<Action?>(null) }
     var showPowerDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
@@ -160,6 +163,17 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     }
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.cd_more)) }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.menu_wizard)) },
+                            leadingIcon = { Icon(Icons.Default.AutoFixHigh, null) },
+                            onClick = { menuOpen = false; vm.openWizard() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.menu_activity)) },
+                            leadingIcon = { Icon(Icons.Default.History, null) },
+                            onClick = { menuOpen = false; showLog = true },
+                        )
+                        HorizontalDivider()
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.menu_install)) },
                             enabled = !ui.running,
@@ -360,6 +374,9 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
 
     if (showLanguage) AppLanguageDialog { showLanguage = false }
     infoApp?.let { AppInfoDialog(it) { infoApp = null } }
+    if (ui.lastResults == null && !ui.wizardOpen) ui.suggestions?.let { SuggestionsDialog(it, vm::dismissSuggestions) }
+    if (showLog) ActivityLogDialog { showLog = false }
+    if (ui.wizardOpen) SetupWizard(vm, ui, shizuku, vm::closeWizard)
 
     ui.lastResults?.let { results ->
         AlertDialog(
@@ -727,43 +744,48 @@ private fun ShizukuSetup(state: ShizukuState, ctx: Context, onHelp: () -> Unit) 
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         AppBanner()
-        Card {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Shizuku", style = MaterialTheme.typography.titleLarge)
-                Text(
-                    when (state) {
-                        ShizukuState.NOT_RUNNING -> stringResource(R.string.shizuku_not_running)
-                        ShizukuState.OUTDATED -> stringResource(R.string.shizuku_outdated)
-                        ShizukuState.NO_PERMISSION -> if (ShizukuShell.permanentlyDenied())
-                            stringResource(R.string.shizuku_denied)
-                        else stringResource(R.string.shizuku_need_perm)
-                        ShizukuState.CONNECTING -> stringResource(R.string.shizuku_connecting)
-                        ShizukuState.READY -> stringResource(R.string.shizuku_ready)
-                        ShizukuState.FAILED -> stringResource(R.string.shizuku_failed, ShizukuShell.lastError ?: "")
-                    },
-                )
-                when (state) {
-                    ShizukuState.NO_PERMISSION -> Button(onClick = { ShizukuShell.requestPermission() }) {
-                        Text(stringResource(R.string.shizuku_grant))
-                    }
-                    ShizukuState.CONNECTING -> Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        CircularProgressIndicator()
-                        OutlinedButton(onClick = { ShizukuShell.retry() }) { Text(stringResource(R.string.retry)) }
-                    }
-                    else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { openShizuku(ctx) }) { Text(stringResource(R.string.shizuku_open)) }
-                        OutlinedButton(onClick = { ShizukuShell.retry() }) { Text(stringResource(R.string.retry)) }
-                    }
-                }
-            }
-        }
+        ShizukuStatusCard(state, ctx)
         TextButton(onClick = onHelp) {
             Icon(Icons.AutoMirrored.Filled.HelpOutline, null)
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.shizuku_howto))
+        }
+    }
+}
+
+@Composable
+internal fun ShizukuStatusCard(state: ShizukuState, ctx: Context) {
+    Card {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Shizuku", style = MaterialTheme.typography.titleLarge)
+            Text(
+                when (state) {
+                    ShizukuState.NOT_RUNNING -> stringResource(R.string.shizuku_not_running)
+                    ShizukuState.OUTDATED -> stringResource(R.string.shizuku_outdated)
+                    ShizukuState.NO_PERMISSION -> if (ShizukuShell.permanentlyDenied())
+                        stringResource(R.string.shizuku_denied)
+                    else stringResource(R.string.shizuku_need_perm)
+                    ShizukuState.CONNECTING -> stringResource(R.string.shizuku_connecting)
+                    ShizukuState.READY -> stringResource(R.string.shizuku_ready)
+                    ShizukuState.FAILED -> stringResource(R.string.shizuku_failed, ShizukuShell.lastError ?: "")
+                },
+            )
+            when (state) {
+                ShizukuState.NO_PERMISSION -> Button(onClick = { ShizukuShell.requestPermission() }) {
+                    Text(stringResource(R.string.shizuku_grant))
+                }
+                ShizukuState.CONNECTING -> Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CircularProgressIndicator()
+                    OutlinedButton(onClick = { ShizukuShell.retry() }) { Text(stringResource(R.string.retry)) }
+                }
+                else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { openShizuku(ctx) }) { Text(stringResource(R.string.shizuku_open)) }
+                    OutlinedButton(onClick = { ShizukuShell.retry() }) { Text(stringResource(R.string.retry)) }
+                }
+            }
         }
     }
 }
@@ -789,7 +811,7 @@ private fun Centered(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) { content() }
 }
 
-private fun copy(ctx: Context, text: String) {
+internal fun copy(ctx: Context, text: String) {
     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     cm.setPrimaryClip(ClipData.newPlainText("restore script", text))
     Toast.makeText(ctx, ctx.getString(R.string.script_copied), Toast.LENGTH_SHORT).show()

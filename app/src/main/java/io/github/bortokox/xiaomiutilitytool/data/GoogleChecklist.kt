@@ -137,8 +137,8 @@ class GoogleChecklist(
                 missingPermissions(p).map { perm ->
                     val r = ShizukuShell.exec("pm grant --user ${apps.userId} $p $perm")
                     val ok = r.ok && !r.output.contains("Exception", true)
-                    ActionResult(p, str(R.string.gc_grant, byPkg[p]?.label ?: p, perm.substringAfterLast('.')), ok,
-                        r.output.ifBlank { if (ok) "Granted" else "exit ${r.exitCode}" })
+                    ActivityLog.record(ActionResult(p, str(R.string.gc_grant, byPkg[p]?.label ?: p, perm.substringAfterLast('.')), ok,
+                        r.output.ifBlank { if (ok) "Granted" else "exit ${r.exitCode}" }))
                 }
             }
             CheckId.BACKUP -> {
@@ -148,7 +148,7 @@ class GoogleChecklist(
                 else {
                     val r = ShizukuShell.exec("bmgr enable true; bmgr transport '$google'")
                     val ok = r.ok && !r.output.contains("Error", true) && !r.output.contains("Exception", true)
-                    listOf(ActionResult("backup", str(R.string.gc_backup), ok, r.output.ifBlank { "Done" }))
+                    listOf(ActivityLog.record(ActionResult("backup", str(R.string.gc_backup), ok, r.output.ifBlank { "Done" })))
                 }
             }
             CheckId.NETWORK -> listOf(global.setGlobalNetwork(true))

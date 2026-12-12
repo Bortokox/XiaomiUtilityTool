@@ -38,7 +38,10 @@ class FirewallRepository(private val context: Context) {
         ) null else r.output.ifBlank { "exit ${r.exitCode}" }
     }
 
-    suspend fun setBlocked(pkg: String, block: Boolean): ActionResult {
+    suspend fun setBlocked(pkg: String, block: Boolean): ActionResult =
+        ActivityLog.record(setBlockedRaw(pkg, block), Undo.of(Undo.FIREWALL, "pkg" to pkg, "block" to !block))
+
+    private suspend fun setBlockedRaw(pkg: String, block: Boolean): ActionResult {
         val label = if (block) "Block internet" else "Allow internet"
         if (!pkgRe.matches(pkg)) return ActionResult(pkg, label, false, "Invalid package name")
         if (block) sharedUidProblem(pkg)?.let { return ActionResult(pkg, label, false, it) }

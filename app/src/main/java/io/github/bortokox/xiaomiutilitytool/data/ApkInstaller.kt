@@ -156,7 +156,10 @@ class ApkInstaller(private val context: Context, private val userId: Int) {
         }
     }.getOrNull() ?: uri.lastPathSegment ?: "file"
 
-    suspend fun install(plan: InstallPlan, allowDowngrade: Boolean, grantAll: Boolean): ActionResult {
+    suspend fun install(plan: InstallPlan, allowDowngrade: Boolean, grantAll: Boolean): ActionResult =
+        ActivityLog.record(installRaw(plan, allowDowngrade, grantAll))
+
+    private suspend fun installRaw(plan: InstallPlan, allowDowngrade: Boolean, grantAll: Boolean): ActionResult {
         val label = "${plan.kind} ${plan.label} ${plan.versionName ?: ""}".trim()
         val flags = buildString {
             append("-r")

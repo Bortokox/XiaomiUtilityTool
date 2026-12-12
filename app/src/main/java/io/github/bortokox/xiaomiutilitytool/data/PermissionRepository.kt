@@ -173,7 +173,7 @@ class PermissionRepository(
     suspend fun apply(pkg: String, changes: Map<PermGroup, PermChange>): List<ActionResult> {
         if (!pkgRe.matches(pkg)) return listOf(ActionResult(pkg, "Permissions", false, "Invalid package name"))
         val requested = packageInfo(pkg)?.requestedPermissions.orEmpty().toSet()
-        return changes.filterValues { it != PermChange.KEEP }.map { (g, change) ->
+        val results = changes.filterValues { it != PermChange.KEEP }.map { (g, change) ->
             val allow = change == PermChange.ALLOW
             val label = "${if (allow) "Allow" else "Deny"} ${g.label}"
             if (g.firewall) {
@@ -205,5 +205,9 @@ class PermissionRepository(
                 )
             }
         }
+        // Internet changes are logged by the firewall itself.
+        val groups = changes.filterValues { it != PermChange.KEEP }.keys.toList()
+        results.forEachIndexed { i, r -> if (!groups[i].firewall) ActivityLog.record(r) }
+        return results
     }
 }

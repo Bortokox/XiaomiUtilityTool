@@ -71,7 +71,9 @@ class ToolsRepository(private val context: Context, private val userId: Int) {
         }
     }
 
-    suspend fun setRole(role: String, pkg: String): ActionResult {
+    suspend fun setRole(role: String, pkg: String): ActionResult = ActivityLog.record(setRoleRaw(role, pkg))
+
+    private suspend fun setRoleRaw(role: String, pkg: String): ActionResult {
         val r = ShizukuShell.exec("cmd role add-role-holder --user $userId $role $pkg")
         val check = ShizukuShell.exec("cmd role get-role-holders --user $userId $role").output
         val done = ok(r.output, r.exitCode) && pkg in check
@@ -87,7 +89,9 @@ class ToolsRepository(private val context: Context, private val userId: Int) {
         KeyboardInfo(current, all.map { it to label(it.substringBefore('/')) })
     }
 
-    suspend fun setKeyboard(id: String): ActionResult {
+    suspend fun setKeyboard(id: String): ActionResult = ActivityLog.record(setKeyboardRaw(id))
+
+    private suspend fun setKeyboardRaw(id: String): ActionResult {
         if (!Regex("^[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+$").matches(id)) return ActionResult(id, "Keyboard", false, "Invalid id")
         ShizukuShell.exec("ime enable '$id'")
         val r = ShizukuShell.exec("ime set '$id'")
@@ -118,7 +122,9 @@ class ToolsRepository(private val context: Context, private val userId: Int) {
         )
     }
 
-    suspend fun setAnimationScale(scale: Float): ActionResult {
+    suspend fun setAnimationScale(scale: Float): ActionResult = ActivityLog.record(setAnimationScaleRaw(scale))
+
+    private suspend fun setAnimationScaleRaw(scale: Float): ActionResult {
         val v = scale.toString()
         val r = ShizukuShell.exec(
             "settings put global window_animation_scale $v && settings put global transition_animation_scale $v && " +
@@ -128,14 +134,18 @@ class ToolsRepository(private val context: Context, private val userId: Int) {
     }
 
     /** dpi == null resets to the physical density. */
-    suspend fun setDensity(dpi: Int?): ActionResult {
+    suspend fun setDensity(dpi: Int?): ActionResult = ActivityLog.record(setDensityRaw(dpi))
+
+    private suspend fun setDensityRaw(dpi: Int?): ActionResult {
         if (dpi != null && dpi !in 200..800) return ActionResult("Density", "Screen density", false, "Out of range")
         val r = ShizukuShell.exec(if (dpi == null) "wm density reset" else "wm density $dpi")
         return ActionResult("Density", "Screen density ${dpi ?: "reset"}", ok(r.output, r.exitCode), r.output.ifBlank { "Done" })
     }
 
     /** hz == null restores the system default. */
-    suspend fun setRefreshRate(hz: Int?): ActionResult {
+    suspend fun setRefreshRate(hz: Int?): ActionResult = ActivityLog.record(setRefreshRateRaw(hz))
+
+    private suspend fun setRefreshRateRaw(hz: Int?): ActionResult {
         val r = ShizukuShell.exec(
             if (hz == null) "settings delete system min_refresh_rate; settings delete system peak_refresh_rate"
             else "settings put system peak_refresh_rate $hz.0 && settings put system min_refresh_rate $hz.0"

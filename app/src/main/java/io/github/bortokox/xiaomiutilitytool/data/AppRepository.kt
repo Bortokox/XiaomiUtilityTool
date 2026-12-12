@@ -90,6 +90,34 @@ class AppRepository(private val context: Context) {
     }.getOrNull()
 
     suspend fun apply(item: AppItem, action: Action): ActionResult {
+        val r = applyRaw(item, action)
+        val undo = when (action) {
+            Action.REMOVE, Action.DISABLE, Action.FREEZE -> Undo.of(Undo.APP_RESTORE, "pkg" to item.pkg)
+            Action.UNFREEZE -> Undo.of(Undo.APP_ACTION, "pkg" to item.pkg, "action" to Action.FREEZE.name)
+            Action.RESTORE -> when {
+                item.status == AppStatus.REMOVED -> Action.REMOVE
+                item.status == AppStatus.DISABLED -> Action.DISABLE
+                item.suspended -> Action.FREEZE
+                else -> null
+            }?.let { Undo.of(Undo.APP_ACTION, "pkg" to item.pkg, "action" to it.name) }
+        }
+        return ActivityLog.record(r, undo)
+    }
+
+    /** Brings [pkg] back whatever happened to it: reinstall for this user, enable, unfreeze. */
+    suspend fun restoreAny(pkg: String): ActionResult {
+        val label = Action.RESTORE.verb
+        if (!Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$").matches(pkg)) return ActionResult(pkg, label, false, "Invalid package name")
+        val u = userId
+        val r = ShizukuShell.exec(
+            "cmd package install-existing --user $u $pkg; pm enable --user $u $pkg; pm unsuspend --user $u $pkg"
+        )
+        val installed = ShizukuShell.exec("pm list packages --user $u $pkg").output
+            .lineSequence().any { it.trim() == "package:$pkg" }
+        return ActivityLog.record(ActionResult(pkg, label, installed, if (installed) "Success" else r.output.ifBlank { "exit ${r.exitCode}" }))
+    }
+
+    private suspend fun applyRaw(item: AppItem, action: Action): ActionResult {
         if (item.isProtected) {
             return ActionResult(item.pkg, action.verb, false, "Protected package, skipped")
         }

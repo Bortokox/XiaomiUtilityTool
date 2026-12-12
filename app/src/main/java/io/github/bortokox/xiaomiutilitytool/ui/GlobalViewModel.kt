@@ -33,6 +33,7 @@ data class GlobalState(
     val results: List<ActionResult>? = null,
     val checks: List<CheckItem>? = null,
     val checksLoading: Boolean = false,
+    val romRegion: String? = null,
 )
 
 class GlobalViewModel(app: Application) : AndroidViewModel(app) {
@@ -45,6 +46,7 @@ class GlobalViewModel(app: Application) : AndroidViewModel(app) {
     init {
         refreshLocale()
         viewModelScope.launch { _state.update { it.copy(network = repo.networkDefaults()) } }
+        viewModelScope.launch { _state.update { it.copy(romRegion = runCatching { repo.romRegion() }.getOrNull()) } }
     }
 
     fun refreshLocale() = _state.update { it.copy(systemLocales = repo.systemLocales(), hour = repo.hourFormat()) }
@@ -54,6 +56,18 @@ class GlobalViewModel(app: Application) : AndroidViewModel(app) {
         val r = repo.setSystemLanguage(repo.buildTag(base, firstDay, temp), hour)
         _state.update { it.copy(busy = false, results = listOf(r)) }
         refreshLocale()
+    }
+
+    fun setRegion(cc: String, onDone: () -> Unit = {}) = viewModelScope.launch {
+        _state.update { it.copy(busy = true) }
+        val r = repo.setRegion(cc)
+        _state.update { it.copy(busy = false, results = listOf(r)) }
+        refreshLocale()
+        onDone()
+    }
+
+    fun openRegionSettings(onFail: () -> Unit) = viewModelScope.launch {
+        if (!repo.openRegionSettings()) onFail()
     }
 
     fun loadNotifications(apps: List<AppItem>) = viewModelScope.launch {

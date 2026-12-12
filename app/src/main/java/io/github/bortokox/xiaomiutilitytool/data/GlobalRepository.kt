@@ -50,6 +50,11 @@ class GlobalRepository(private val context: Context, private val power: PowerRep
     }
 
     suspend fun setSystemLanguage(tag: String, hour: HourFormat): ActionResult {
+        val before = Undo.of(Undo.SYS_LOCALE, "tags" to systemLocales(), "hour" to hourFormat().name)
+        return ActivityLog.record(setSystemLanguageRaw(tag, hour), before)
+    }
+
+    private suspend fun setSystemLanguageRaw(tag: String, hour: HourFormat): ActionResult {
         val apk = context.applicationInfo.sourceDir
         val label = str(R.string.gl_lang_action, Locale.forLanguageTag(tag).getDisplayName(Locale.forLanguageTag(tag)))
         val r = ShizukuShell.exec(
@@ -61,6 +66,44 @@ class GlobalRepository(private val context: Context, private val power: PowerRep
             ShizukuShell.exec(h)
         }
         return ActionResult("android", label, ok, if (ok) str(R.string.gl_lang_done) else r.output.ifBlank { "exit ${r.exitCode}" })
+    }
+
+    // ---------------------------------------------------------------- region
+
+    /** Country of the main system locale, e.g. "CN"; "" when the locale has none. */
+    fun systemRegion(): String = Locale.forLanguageTag(systemLocales().substringBefore(',')).country
+
+    /** The ROM's own region (ro.miui.region), e.g. "CN". Fixed by the firmware. */
+    suspend fun romRegion(): String? {
+        val r = ShizukuShell.exec("getprop ro.miui.region; getprop ro.product.mod_device")
+        return r.output.lines().map { it.trim() }.firstOrNull { it.isNotEmpty() && it.length <= 3 }?.uppercase()
+    }
+
+    /** System locales with the country of the first one set to [cc], keeping its language and extensions. */
+    fun regionTags(cc: String): String {
+        val tags = systemLocales().split(',').filter { it.isNotBlank() }
+        val first = Locale.forLanguageTag(tags.firstOrNull() ?: "en-US")
+        val changed = Locale.Builder().setLocale(first).setRegion(cc).build().toLanguageTag()
+        return (listOf(changed) + tags.drop(1)).distinct().joinToString(",")
+    }
+
+    suspend fun setRegion(cc: String): ActionResult {
+        if (!Regex("^[A-Z]{2}$").matches(cc)) return ActionResult("android", "Region", false, "Invalid country code")
+        val r = setSystemLanguage(regionTags(cc), hourFormat())
+        return r.copy(action = str(R.string.rg_action, flag(cc) + " " + Locale.Builder().setRegion(cc).build().displayCountry))
+    }
+
+    /** Opens the ROM's region screen, or Android's regional preferences / language list. */
+    suspend fun openRegionSettings(): Boolean {
+        val user = android.os.Process.myUid() / 100_000
+        for (t in REGION_SCREENS) {
+            val r = ShizukuShell.exec("am start --user $user $t")
+            val out = r.output
+            if (r.ok && !out.contains("Error", true) && !out.contains("does not exist", true) &&
+                !out.contains("Exception", true)
+            ) return true
+        }
+        return false
     }
 
     // ---------------------------------------------------------------- notifications
@@ -106,13 +149,31 @@ class GlobalRepository(private val context: Context, private val power: PowerRep
         val r = ShizukuShell.exec(cmd)
         val now = networkDefaults()
         val ok = r.ok && if (enable) now.global else now.captivePortal == null && now.ntp == null
-        return ActionResult(
+        return ActivityLog.record(ActionResult(
             "network", str(if (enable) R.string.gl_net_apply else R.string.gl_net_restore), ok,
             if (ok) str(R.string.gl_net_done) else r.output.ifBlank { "exit ${r.exitCode}" },
-        )
+        ), Undo.of(Undo.NETWORK, "enable" to !enable))
     }
 
     companion object {
+        /** Regional-indicator emoji for a two-letter country code. */
+        fun flag(cc: String): String =
+            if (cc.length != 2) "" else cc.uppercase().map { Character.toChars(0x1F1E6 + (it - 'A')).concatToString() }.joinToString("")
+
+        /** Countries offered in the region picker (any other can be set in Android's settings). */
+        val COUNTRIES = listOf(
+            "PL", "DE", "GB", "US", "FR", "ES", "IT", "NL", "BE", "AT", "CH", "CZ", "SK", "HU", "RO", "UA", "LT",
+            "SE", "NO", "DK", "FI", "IE", "PT", "GR", "TR", "RU", "IN", "ID", "VN", "TH", "MY", "PH", "SG", "JP",
+            "KR", "TW", "HK", "CN", "AU", "NZ", "CA", "MX", "BR", "AR", "CL", "CO", "AE", "SA", "EG", "ZA", "NG",
+        )
+
+        private val REGION_SCREENS = listOf(
+            "-n com.android.settings/.Settings\\\$RegionPickerActivity",
+            "-n com.android.settings/com.android.settings.region.RegionSettingsActivity",
+            "-a android.settings.REGIONAL_PREFERENCES_SETTINGS",
+            "-a android.settings.LOCALE_SETTINGS",
+        )
+
         const val CAPTIVE_HTTPS = "https://www.google.com/generate_204"
         const val NTP = "time.google.com"
 

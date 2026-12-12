@@ -12,10 +12,13 @@ The app is organised in four sections (bottom bar), each with a short explanatio
 | **Apps** | Debloat (curated bloat list with Quick select presets) · All apps · Removed (restore) |
 | **Control** | Background (whitelist, Autostart, no restrictions, lock in Recents) · Permissions (incl. firewall) · Channels (notification channels) · Language (per app) |
 | **Translate** | On-screen translator · notification translator · phrasebook · APK translator |
-| **System** | Global ROM (Google setup checklist, system language, notifications, network) · Ads & privacy (ad killer, Private DNS) · Tools (re-apply after system updates, automatic backup, default apps, display, hidden settings) |
+| **System** | Global ROM (Google setup checklist, system language, region, notifications, network) · Ads & privacy (ad killer, Private DNS) · Tools (re-apply after system updates, automatic backup, default apps, display, hidden settings) |
 
-Install APK, backup/restore and help are in the ⋮ menu. Translate works even before Shizuku is connected.
+Setup wizard, activity log, install APK, backup/restore and help are in the ⋮ menu. Translate works even before Shizuku is connected.
 
+- **Setup wizard**: opens on first launch (and any time from ⋮ or the Tools tab). Six optional steps: app language → connect Shizuku → remove the apps rated Recommended (each with its "If removed" note, plus replacement suggestions) → ad killer with AdGuard DNS → Google services fix-all and messenger notifications → region.
+- **Activity log**: ⋮ → Activity log lists every change the app makes on the phone (removals, freezes, background settings, firewall, app and system languages, Private DNS, network servers, notification channels, permissions, installs, display tweaks…) grouped by day, with the result of each. Most entries have **Undo** (restores the app, reverts the setting or brings back the previous language / DNS / channel level); the undo is logged too. Filter failed entries, copy the log as text, or clear it. Kept on the phone (last 2000 entries).
+- **Replacement suggestions**: after removing a Chinese or Xiaomi app the app suggests global alternatives you don't have yet (Mi Browser → Chrome / Firefox, Baidu / Sogou keyboard → Gboard / SwiftKey, QQ Music → YouTube Music / Spotify, Amap → Google Maps, Mi Wallet → Google Wallet, WPS → Google Docs / Microsoft 365, XiaoAi → Google…) and opens them on Google Play. The ⓘ details show them too.
 - **Bloatware tab**: a curated list of about 100 CN-ROM packages (ads and analytics, preinstalled Taobao/Douyin/Baidu…, Xiaomi apps, Chinese keyboards, gaming services). Each one is rated **Recommended / Advanced / Expert / Unsafe**. The tab only lists packages that are actually installed.
 - **All apps tab**: remove or disable any other app, with a search box.
 - **Removed tab**: restore anything you removed or disabled.
@@ -48,6 +51,7 @@ Install APK, backup/restore and help are in the ⋮ menu. Translate works even b
   - **Translate APK (experimental)**: translates the Chinese strings in an app's resources (`resources.arsc`, layouts, manifest labels), keeps format strings intact and builds a copy re-signed with a key kept in this phone's Android Keystore. Because the signature changes, installing it uninstalls the original first (its data is lost), and store updates stop. The original APK is kept so it can be restored. Only for apps you installed. Text in the code or from the server isn't translated, and apps that check their own signature may refuse to run.
 - **Global tab**: makes a China ROM behave more like a global one:
   - **System language**: set the phone's language to one the ROM's list doesn't offer (China ROMs usually show only Chinese and English), plus first day of week and temperature unit (Android 14+) and 12/24-hour time. Runs Android's own locale update as the shell user through Shizuku (`app_process`), no root.
+  - **Region**: sets the phone's country (Poland, Germany, UK, US… instead of China) while keeping the language and regional formats, so the Play Store, formats and apps that read the system locale see your country. Shows the ROM region (`ro.miui.region`) too: Xiaomi apps that use it keep seeing CN, which only a global ROM changes. "Region settings" opens the ROM's region screen (or Android's regional preferences).
   - **Notifications for global apps**: puts Google Play services and installed messengers (WhatsApp, Telegram, Messenger, Gmail…) on the battery whitelist, with Autostart and no battery restrictions, so Google push (FCM) notifications arrive on time.
   - **Network services**: switches the internet check (captive portal) and time server (NTP) from Chinese servers to Google's, as on global ROMs. One tap restores the ROM defaults.
 - **Translations**: English and Polish. The app follows the phone's language; on Android 13+ you can also pick it per app in system settings (Apps → Xiaomi Utility Tool → Language). Strings live in `app/src/main/res/values*/strings.xml`. Pull requests with new languages are welcome (add the locale to `res/xml/locales_config.xml` too).
@@ -68,6 +72,8 @@ Install APK, backup/restore and help are in the ⋮ menu. Translate works even b
 | Firewall | `cmd connectivity set-chain3-enabled true`, `cmd connectivity set-package-networking-enabled false <pkg>` |
 | Default apps | `cmd role add-role-holder`, `ime set` |
 | Private DNS | `settings put global private_dns_specifier` / `private_dns_mode` (after a TLS test to port 853) |
+| Region | system locale with the country replaced (`Locale.Builder().setRegion`), applied like the system language |
+| Activity log | `files/activity.jsonl` in the app's private storage; Undo runs the opposite action |
 | Update check | compares `Build.FINGERPRINT` with the snapshot's build |
 | Notification channels | `INotificationManager.getNotificationChannelsForPackage` / `updateNotificationChannelForPackage`, run as the shell user with `app_process` (needs `STATUS_BAR_SERVICE`, which the shell holds) |
 | Google backup | `bmgr enable true`, `bmgr transport com.google.android.gms/.backup.BackupTransportService` |
