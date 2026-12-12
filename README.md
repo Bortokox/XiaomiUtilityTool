@@ -81,6 +81,12 @@ base64 -w0 release.jks   # paste the output into SIGNING_KEYSTORE_BASE64
 
 Keep `release.jks` and its passwords safe: losing them means users must uninstall to update.
 
+Official builds are signed with the certificate below. Check an APK with `apksigner verify --print-certs`:
+
+```
+SHA-256: 30:89:4F:C5:63:77:39:35:ED:4E:4C:0C:52:46:2A:DD:1A:E1:63:FB:D5:95:58:07:17:88:87:FF:D3:DF:36:AA
+```
+
 ## Build
 ```
 ./gradlew assembleRelease     # needs Android SDK 34 (set sdk.dir in local.properties)
