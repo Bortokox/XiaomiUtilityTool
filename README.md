@@ -20,6 +20,7 @@ An Android app that uses **Shizuku** to debloat **Chinese (CN) MIUI / HyperOS** 
 - **APK installer** (menu, or "Open with" from a file manager): installs `.apk`, split bundles (`.apks`, `.xapk`, zip of APKs, including XAPK OBB data) through Shizuku, skipping MIUI's installer, security scan and timers.
 - **Back up / Restore app list** (menu): saves removed and disabled apps plus Whitelist-tab settings and app languages to a JSON file. Restore shows a preview of only what differs, then re-applies it. Use it after a factory reset, after an OTA update that brings bloat back, or on a second phone.
 - **Copy ADB restore script** (menu): a script you can run with `adb shell` to recover from a PC.
+- **Translations**: English and Polish. The app follows the phone's language; on Android 13+ you can also pick it per app in system settings (Apps → Xiaomi Utility Tool → Language). Strings live in `app/src/main/res/values*/strings.xml`. Pull requests with new languages are welcome (add the locale to `res/xml/locales_config.xml` too).
 
 ## How it works
 | Action  | Command (run as shell through Shizuku) |

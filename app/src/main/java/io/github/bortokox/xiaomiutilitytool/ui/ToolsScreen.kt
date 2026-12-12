@@ -1,5 +1,7 @@
 package io.github.bortokox.xiaomiutilitytool.ui
 
+import io.github.bortokox.xiaomiutilitytool.util.str
+import io.github.bortokox.xiaomiutilitytool.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,10 +83,10 @@ private fun Section(title: String, subtitle: String? = null, content: @Composabl
 
 @Composable
 private fun AboutCard(ui: UiState, vm: MainViewModel) {
-    Section("Xiaomi Utility Tool ${BuildConfig.VERSION_NAME}", ui.bloatListStatus ?: "Built-in bloatware list") {
+    Section(str(R.string.tools_version, BuildConfig.VERSION_NAME), ui.bloatListStatus ?: str(R.string.tools_builtin_list)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { vm.checkUpdate() }) { Text("Check for updates") }
-            OutlinedButton(onClick = { vm.refreshBloatList() }) { Text("Update app list") }
+            Button(onClick = { vm.checkUpdate() }) { Text(str(R.string.tools_check_updates)) }
+            OutlinedButton(onClick = { vm.refreshBloatList() }) { Text(str(R.string.tools_update_list)) }
         }
     }
 }
@@ -94,21 +96,21 @@ private fun AboutCard(ui: UiState, vm: MainViewModel) {
 @Composable
 private fun DefaultAppsCard(ui: UiState, vm: MainViewModel) {
     Section(
-        "Default apps",
-        "CN ROMs often reset these after updates. Set a replacement here before removing a stock app.",
+        str(R.string.tools_default_apps),
+        str(R.string.tools_default_apps_desc),
     ) {
         ui.tools.roles.forEach { r ->
-            val holderLabel = r.candidates.firstOrNull { it.pkg == r.holder }?.label ?: r.holder ?: "None"
+            val holderLabel = r.candidates.firstOrNull { it.pkg == r.holder }?.label ?: r.holder ?: str(R.string.none)
             Picker(r.label, holderLabel, r.candidates) { vm.setRole(r.role, it.pkg) }
         }
         ui.tools.keyboards?.let { k ->
             val choices = k.all.map { (id, label) -> AppChoice(id, label) }
-            val current = k.all.firstOrNull { it.first == k.current }?.second ?: k.current ?: "None"
-            Picker("Keyboard", current, choices) { vm.setKeyboard(it.pkg) }
+            val current = k.all.firstOrNull { it.first == k.current }?.second ?: k.current ?: str(R.string.none)
+            Picker(str(R.string.tools_keyboard), current, choices) { vm.setKeyboard(it.pkg) }
         }
         if (ui.tools.roles.any { it.role.endsWith("HOME") }) {
             Text(
-                "Note: MIUI/HyperOS may not allow gesture navigation with third-party launchers.",
+                str(R.string.tools_launcher_note),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -147,20 +149,20 @@ private fun PrivateDnsCard(ui: UiState, vm: MainViewModel) {
     var custom by remember { mutableStateOf(false) }
     var host by remember { mutableStateOf("") }
     Section(
-        "Private DNS",
-        "System-wide encrypted DNS. AdGuard blocks most ads and trackers in apps and Xiaomi's system apps.",
+        str(R.string.tools_dns),
+        str(R.string.tools_dns_desc),
     ) {
         val current = when (tw?.privateDnsMode) {
             "hostname" -> tw.privateDnsHost
-            "opportunistic" -> "Automatic"
-            "off" -> "Off"
+            "opportunistic" -> str(R.string.dns_automatic)
+            "off" -> str(R.string.off)
             else -> "…"
         }
-        Text("Current: $current", style = MaterialTheme.typography.bodyMedium)
+        Text(str(R.string.current_fmt, current), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.size(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(selected = tw?.privateDnsMode == "off", onClick = { vm.setPrivateDns(null) }, label = { Text("Off") })
-            FilterChip(selected = tw?.privateDnsMode == "opportunistic", onClick = { vm.setPrivateDns("") }, label = { Text("Automatic") })
+            FilterChip(selected = tw?.privateDnsMode == "off", onClick = { vm.setPrivateDns(null) }, label = { Text(str(R.string.off)) })
+            FilterChip(selected = tw?.privateDnsMode == "opportunistic", onClick = { vm.setPrivateDns("") }, label = { Text(str(R.string.dns_automatic)) })
             ToolsRepository.DNS_PRESETS.forEach { (h, name) ->
                 FilterChip(
                     selected = tw?.privateDnsMode == "hostname" && tw.privateDnsHost == h,
@@ -168,7 +170,7 @@ private fun PrivateDnsCard(ui: UiState, vm: MainViewModel) {
                     label = { Text(name.substringBefore(" (")) },
                 )
             }
-            FilterChip(selected = custom, onClick = { custom = !custom }, label = { Text("Custom…") })
+            FilterChip(selected = custom, onClick = { custom = !custom }, label = { Text(str(R.string.custom)) })
         }
         if (custom) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -176,7 +178,7 @@ private fun PrivateDnsCard(ui: UiState, vm: MainViewModel) {
                     value = host, onValueChange = { host = it.trim() }, singleLine = true,
                     placeholder = { Text("dns.example.com") }, modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = { vm.setPrivateDns(host) }, enabled = host.isNotBlank()) { Text("Set") }
+                TextButton(onClick = { vm.setPrivateDns(host) }, enabled = host.isNotBlank()) { Text(str(R.string.set)) }
             }
         }
     }
@@ -190,34 +192,34 @@ private fun DisplayCard(ui: UiState, vm: MainViewModel) {
     val tw = ui.tools.tweaks
     var dpiText by remember { mutableStateOf("") }
     var confirmDpi by remember { mutableStateOf<Int?>(null) }
-    Section("Display & animations") {
-        Text("Animation speed", fontWeight = FontWeight.Medium)
+    Section(str(R.string.tools_display)) {
+        Text(str(R.string.tools_anim_speed), fontWeight = FontWeight.Medium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(0f to "Off", 0.5f to "0.5x (faster)", 1f to "1x (default)", 1.5f to "1.5x").forEach { (v, l) ->
+            listOf(0f to str(R.string.off), 0.5f to str(R.string.anim_fast), 1f to str(R.string.anim_default), 1.5f to "1.5x").forEach { (v, l) ->
                 FilterChip(selected = tw?.animationScale == v, onClick = { vm.setAnimationScale(v) }, label = { Text(l) })
             }
         }
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-        Text("Refresh rate", fontWeight = FontWeight.Medium)
+        Text(str(R.string.tools_refresh), fontWeight = FontWeight.Medium)
         val forced = tw?.minRefresh?.toInt()
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(selected = forced == null || forced == 0, onClick = { vm.setRefreshRate(null) }, label = { Text("Default") })
+            FilterChip(selected = forced == null || forced == 0, onClick = { vm.setRefreshRate(null) }, label = { Text(str(R.string.default_)) })
             tw?.supportedRefresh?.filter { it >= 60 }?.forEach { hz ->
-                FilterChip(selected = forced == hz, onClick = { vm.setRefreshRate(hz) }, label = { Text("Always $hz Hz") })
+                FilterChip(selected = forced == hz, onClick = { vm.setRefreshRate(hz) }, label = { Text(str(R.string.refresh_always, hz)) })
             }
         }
         Text(
-            "Some Xiaomi builds override this with their own refresh rate setting.",
+            str(R.string.tools_refresh_note),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-        Text("Screen density (DPI)", fontWeight = FontWeight.Medium)
+        Text(str(R.string.tools_density), fontWeight = FontWeight.Medium)
         Text(
-            "Current: ${tw?.densityOverride ?: tw?.densityPhysical ?: "…"}" +
-                (tw?.densityPhysical?.let { " · default $it" } ?: "") + ". Lower = more content on screen.",
+            str(R.string.density_current, (tw?.densityOverride ?: tw?.densityPhysical)?.toString() ?: "…") +
+                (tw?.densityPhysical?.let { str(R.string.density_default, it) } ?: "") + str(R.string.density_hint),
             style = MaterialTheme.typography.bodySmall,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -225,28 +227,27 @@ private fun DisplayCard(ui: UiState, vm: MainViewModel) {
                 value = dpiText,
                 onValueChange = { v -> dpiText = v.filter { it.isDigit() }.take(3) },
                 singleLine = true,
-                placeholder = { Text("e.g. 400") },
+                placeholder = { Text(str(R.string.density_example)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f),
             )
             TextButton(onClick = { confirmDpi = dpiText.toIntOrNull() }, enabled = dpiText.toIntOrNull() in 200..800) {
-                Text("Apply")
+                Text(str(R.string.apply))
             }
-            TextButton(onClick = { vm.setDensity(null) }) { Text("Reset") }
+            TextButton(onClick = { vm.setDensity(null) }) { Text(str(R.string.reset)) }
         }
     }
     confirmDpi?.let { dpi ->
         AlertDialog(
             onDismissRequest = { confirmDpi = null },
-            title = { Text("Change density to $dpi?") },
+            title = { Text(str(R.string.density_confirm, dpi)) },
             text = {
                 Text(
-                    "Very low or high values can make the screen hard to use. If that happens, connect a PC " +
-                        "and run: adb shell wm density reset"
+                    str(R.string.density_warning)
                 )
             },
-            confirmButton = { Button(onClick = { confirmDpi = null; vm.setDensity(dpi) }) { Text("Apply") } },
-            dismissButton = { TextButton(onClick = { confirmDpi = null }) { Text("Cancel") } },
+            confirmButton = { Button(onClick = { confirmDpi = null; vm.setDensity(dpi) }) { Text(str(R.string.apply)) } },
+            dismissButton = { TextButton(onClick = { confirmDpi = null }) { Text(str(R.string.cancel)) } },
         )
     }
 }
@@ -257,17 +258,17 @@ private fun DisplayCard(ui: UiState, vm: MainViewModel) {
 private fun GoogleCard(ui: UiState, vm: MainViewModel) {
     val apps = ui.apps.associateBy { it.pkg }
     Section(
-        "Google services",
-        "Many CN ROMs ship Google Play services and the Play Store but keep them disabled.",
+        str(R.string.tools_google),
+        str(R.string.tools_google_desc),
     ) {
         ToolsRepository.GOOGLE_PACKAGES.forEach { (pkg, name) ->
             val a = apps[pkg]
             val (state, color) = when {
-                a == null -> "Not in ROM" to Color.Gray
-                a.status == AppStatus.REMOVED -> "Removed" to Color(0xFFC62828)
-                a.status == AppStatus.DISABLED -> "Disabled" to Color(0xFFEF6C00)
-                a.suspended -> "Frozen" to Color(0xFFEF6C00)
-                else -> "Enabled" to Color(0xFF2E7D32)
+                a == null -> str(R.string.google_not_in_rom) to Color.Gray
+                a.status == AppStatus.REMOVED -> str(R.string.badge_removed) to Color(0xFFC62828)
+                a.status == AppStatus.DISABLED -> str(R.string.badge_disabled) to Color(0xFFEF6C00)
+                a.suspended -> str(R.string.badge_frozen) to Color(0xFFEF6C00)
+                else -> str(R.string.google_enabled) to Color(0xFF2E7D32)
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(name, Modifier.weight(1f))
@@ -275,7 +276,7 @@ private fun GoogleCard(ui: UiState, vm: MainViewModel) {
             }
         }
         Spacer(Modifier.size(6.dp))
-        Button(onClick = { vm.enableGoogle() }) { Text("Enable Google services") }
+        Button(onClick = { vm.enableGoogle() }) { Text(str(R.string.google_enable)) }
     }
 }
 
@@ -283,7 +284,7 @@ private fun GoogleCard(ui: UiState, vm: MainViewModel) {
 
 @Composable
 private fun HiddenSettingsCard(vm: MainViewModel) {
-    Section("Hidden settings", "Screens that are hard to find or hidden on Xiaomi phones.") {
+    Section(str(R.string.tools_hidden), str(R.string.tools_hidden_desc)) {
         ToolsRepository.HIDDEN.forEach { h ->
             Row(
                 Modifier.fillMaxWidth().clickable { vm.openHidden(h) }.padding(vertical = 6.dp),

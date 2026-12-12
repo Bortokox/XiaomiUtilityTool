@@ -1,5 +1,7 @@
 package io.github.bortokox.xiaomiutilitytool.ui
 
+import io.github.bortokox.xiaomiutilitytool.util.str
+import io.github.bortokox.xiaomiutilitytool.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -64,7 +66,7 @@ fun LanguageRow(app: AppItem, locales: String?, selected: Boolean, onToggle: () 
         Spacer(Modifier.width(8.dp))
         when {
             locales == null -> Badge("…", Color.Gray)
-            locales.isBlank() -> Badge("System default", Color.Gray)
+            locales.isBlank() -> Badge(str(R.string.lang_system_default), Color.Gray)
             else -> Badge(Language.describe(locales), Color(0xFF1565C0))
         }
     }
@@ -107,7 +109,7 @@ fun LanguageDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Language for ${pkgs.size} app(s)") },
+        title = { Text(str(R.string.lang_title, pkgs.size)) },
         text = {
             Column {
                 OutlinedTextField(
@@ -115,7 +117,7 @@ fun LanguageDialog(
                     onValueChange = { query = it },
                     singleLine = true,
                     leadingIcon = { Icon(Icons.Default.Search, null) },
-                    placeholder = { Text("Search language") },
+                    placeholder = { Text(str(R.string.lang_search)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(
@@ -124,12 +126,12 @@ fun LanguageDialog(
                 ) {
                     Checkbox(checked = onlySupported, onCheckedChange = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Only languages all selected apps include", style = MaterialTheme.typography.bodySmall)
+                    Text(str(R.string.lang_only_included), style = MaterialTheme.typography.bodySmall)
                 }
                 if (missing == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (unknownApps > 0) {
                     Text(
-                        "$unknownApps app(s): translations couldn't be checked.",
+                        str(R.string.lang_unknown, unknownApps),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -138,8 +140,8 @@ fun LanguageDialog(
                 LazyColumn(Modifier.fillMaxWidth().height(340.dp)) {
                     item {
                         LangOption(
-                            title = "System default",
-                            subtitle = "Follow the phone's language (reset)",
+                            title = str(R.string.lang_system_default),
+                            subtitle = str(R.string.lang_follow_phone),
                             selected = picked && choice == null,
                             note = null,
                         ) { choice = null; picked = true }
@@ -153,8 +155,8 @@ fun LanguageDialog(
                             note = when {
                                 miss == null -> null
                                 miss == 0 -> "✓" to Color(0xFF2E7D32)
-                                pkgs.size == 1 -> "no translation" to Color(0xFFEF6C00)
-                                else -> "missing in $miss" to Color(0xFFEF6C00)
+                                pkgs.size == 1 -> str(R.string.lang_no_translation) to Color(0xFFEF6C00)
+                                else -> str(R.string.lang_missing_in, miss) to Color(0xFFEF6C00)
                             },
                         ) { choice = l.tag; picked = true }
                     }
@@ -162,9 +164,9 @@ fun LanguageDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onApply(choice) }, enabled = picked) { Text("Apply") }
+            Button(onClick = { onApply(choice) }, enabled = picked) { Text(str(R.string.apply)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
     )
 }
 

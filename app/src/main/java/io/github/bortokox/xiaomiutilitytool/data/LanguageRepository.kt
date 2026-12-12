@@ -1,5 +1,7 @@
 package io.github.bortokox.xiaomiutilitytool.data
 
+import io.github.bortokox.xiaomiutilitytool.util.str
+import io.github.bortokox.xiaomiutilitytool.R
 import android.app.LocaleConfig
 import android.content.Context
 import android.content.pm.ApplicationInfo
@@ -54,7 +56,7 @@ data class Language(val tag: String, val nativeName: String) {
                 ALL.firstOrNull { it.tag.equals(t, true) }?.nativeName
                     ?: Locale.forLanguageTag(t).let { it.getDisplayName(it) }.ifBlank { t }
             }
-            .ifEmpty { "System default" }
+            .ifEmpty { str(R.string.lang_system_default) }
     }
 }
 
@@ -180,7 +182,7 @@ class LanguageRepository(private val context: Context, private val userId: Int) 
         return def != zh || def.all { it.code < 0x2E80 }
     }
 
-    private fun label(ai: ApplicationInfo, l: Locale): String? = runCatching {
+    private fun label(ai: ApplicationInfo, l: Locale): String? = if (Build.VERSION.SDK_INT < 31) null else runCatching {
         val cfg = Configuration().apply { setLocale(l) }
         pm.getResourcesForApplication(ai, cfg).getString(ai.labelRes)
     }.getOrNull()

@@ -1,5 +1,8 @@
 package io.github.bortokox.xiaomiutilitytool.ui
 
+import io.github.bortokox.xiaomiutilitytool.util.str
+import io.github.bortokox.xiaomiutilitytool.R
+import io.github.bortokox.xiaomiutilitytool.data.Action
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,40 +43,40 @@ fun RestoreDialog(plan: RestorePlan, onRestore: (Boolean, Boolean, Boolean, Bool
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Restore app list") },
+        title = { Text(str(R.string.restore_title)) },
         text = {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
                 Text(
-                    "Backup from ${b.device.ifBlank { "unknown device" }}\n${b.created.replace('T', ' ')}" +
+                    str(R.string.backup_from, b.device.ifBlank { str(R.string.unknown_device) }, b.created.replace('T', ' ')) +
                         (if (b.rom.isNotBlank()) "\n${b.rom}" else ""),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (plan.skipped > 0) {
                     Text(
-                        "${plan.skipped} package(s) in the backup aren't on this phone or are protected, so they're skipped.",
+                        str(R.string.backup_skipped, plan.skipped),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 Spacer(Modifier.size(8.dp))
                 Section(
-                    "Remove ${plan.toRemove.size} app(s)", remove, plan.toRemove.isNotEmpty(),
+                    str(R.string.backup_remove, plan.toRemove.size), remove, plan.toRemove.isNotEmpty(),
                     plan.toRemove.map { it.label },
                 ) { remove = it }
                 Section(
-                    "Disable ${plan.toDisable.size} app(s)", disable, plan.toDisable.isNotEmpty(),
+                    str(R.string.backup_disable, plan.toDisable.size), disable, plan.toDisable.isNotEmpty(),
                     plan.toDisable.map { it.label },
                 ) { disable = it }
                 Section(
-                    "Whitelist settings for ${plan.power.size} app(s)", power, plan.power.isNotEmpty(),
+                    str(R.string.backup_power, plan.power.size), power, plan.power.isNotEmpty(),
                     plan.power.map { (a, o) -> "${a.label}: " + o.sortedBy { it.ordinal }.joinToString { it.label } },
                 ) { power = it }
                 Section(
-                    "Language for ${plan.languages.size} app(s)", langs, plan.languages.isNotEmpty(),
+                    str(R.string.backup_langs, plan.languages.size), langs, plan.languages.isNotEmpty(),
                     plan.languages.map { (a, t) -> "${a.label}: ${Language.describe(t)}" },
                 ) { langs = it }
                 Text(
-                    "Only changes that differ from this phone's current state are listed.",
+                    str(R.string.backup_note),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -81,10 +84,10 @@ fun RestoreDialog(plan: RestorePlan, onRestore: (Boolean, Boolean, Boolean, Bool
         },
         confirmButton = {
             Button(onClick = { onRestore(remove, disable, power, langs) }, enabled = remove || disable || power || langs) {
-                Text("Restore")
+                Text(Action.RESTORE.verb)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
     )
 }
 
@@ -106,7 +109,7 @@ private fun Section(
             Spacer(Modifier.width(8.dp))
             Text(title, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             if (items.isNotEmpty()) {
-                TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Hide" else "Show") }
+                TextButton(onClick = { expanded = !expanded }) { Text(str(if (expanded) R.string.hide else R.string.show)) }
             }
         }
         if (expanded) {

@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.bortokox.xiaomiutilitytool"
         minSdk = 26
         targetSdk = 34
-        versionCode = 9
-        versionName = "1.8"
+        versionCode = 10
+        versionName = "1.9"
     }
 
     // Release signing from environment variables (set by CI from GitHub secrets).

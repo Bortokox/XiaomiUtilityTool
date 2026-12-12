@@ -1,5 +1,7 @@
 package io.github.bortokox.xiaomiutilitytool.ui
 
+import io.github.bortokox.xiaomiutilitytool.util.str
+import io.github.bortokox.xiaomiutilitytool.R
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
@@ -81,26 +83,26 @@ fun PowerRow(app: AppItem, status: PowerStatus?, selected: Boolean, onToggle: ()
                 if (status == null) {
                     Badge("…", Off)
                 } else {
-                    Flag("Whitelist", status.whitelisted)
-                    Flag("Autostart", status.autostart)
-                    Flag("No restrictions", status.noRestrictions)
-                    Flag("Locked", status.lockedInRecents)
+                    Flag(str(R.string.flag_whitelist), status.whitelisted)
+                    Flag(str(R.string.flag_autostart), status.autostart)
+                    Flag(str(R.string.flag_no_restrictions), status.noRestrictions)
+                    Flag(str(R.string.flag_locked), status.lockedInRecents)
                 }
             }
         }
         Box {
-            IconButton(onClick = { menu = true }) { Icon(Icons.Default.Settings, "System settings") }
+            IconButton(onClick = { menu = true }) { Icon(Icons.Default.Settings, str(R.string.cd_system_settings)) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
-                    text = { Text("MIUI battery saver") },
+                    text = { Text(str(R.string.menu_miui_battery)) },
                     onClick = { menu = false; openMiuiBattery(ctx, app) },
                 )
                 DropdownMenuItem(
-                    text = { Text("Autostart settings") },
+                    text = { Text(str(R.string.menu_autostart)) },
                     onClick = { menu = false; openAutostart(ctx, app.pkg) },
                 )
                 DropdownMenuItem(
-                    text = { Text("App info") },
+                    text = { Text(str(R.string.menu_app_info)) },
                     onClick = { menu = false; openAppInfo(ctx, app.pkg) },
                 )
             }
@@ -122,7 +124,7 @@ fun PowerDialog(count: Int, onApply: (Set<PowerOption>, Boolean) -> Unit, onDism
     var chosen by remember { mutableStateOf(PowerOption.entries.toSet()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Configure $count app(s)") },
+        title = { Text(str(R.string.power_title, count)) },
         text = {
             Column {
                 PowerOption.entries.forEach { o ->
@@ -142,20 +144,19 @@ fun PowerDialog(count: Int, onApply: (Set<PowerOption>, Boolean) -> Unit, onDism
                 }
                 Spacer(Modifier.size(8.dp))
                 Text(
-                    "If Autostart or MIUI battery changes fail, turn on \"USB debugging (Security settings)\" in " +
-                        "Developer options, restart Shizuku, or use the ⚙ button to set it in Xiaomi's settings.",
+                    str(R.string.power_note),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
         confirmButton = {
-            Button(onClick = { onApply(chosen, true) }, enabled = chosen.isNotEmpty()) { Text("Enable") }
+            Button(onClick = { onApply(chosen, true) }, enabled = chosen.isNotEmpty()) { Text(str(R.string.enable)) }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onDismiss) { Text("Cancel") }
-                OutlinedButton(onClick = { onApply(chosen, false) }, enabled = chosen.isNotEmpty()) { Text("Revert") }
+                TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) }
+                OutlinedButton(onClick = { onApply(chosen, false) }, enabled = chosen.isNotEmpty()) { Text(str(R.string.revert)) }
             }
         },
     )
@@ -170,7 +171,7 @@ private fun tryStart(ctx: Context, vararg intents: Intent): Boolean {
         } catch (_: SecurityException) {
         }
     }
-    Toast.makeText(ctx, "Settings page not available", Toast.LENGTH_SHORT).show()
+    Toast.makeText(ctx, str(R.string.settings_unavailable), Toast.LENGTH_SHORT).show()
     return false
 }
 

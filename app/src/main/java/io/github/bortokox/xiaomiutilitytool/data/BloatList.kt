@@ -1,19 +1,29 @@
 package io.github.bortokox.xiaomiutilitytool.data
 
-enum class Safety(val label: String, val help: String) {
-    RECOMMENDED("Recommended", "Safe to remove. Ads, trackers and preinstalled apps with no system role."),
-    ADVANCED("Advanced", "Safe for the system, but removes a feature you might use."),
-    EXPERT("Expert", "May break a related feature in a non-obvious way. Know what it does first."),
-    UNSAFE("Unsafe", "Likely to break core features (notifications, calls, settings). Not recommended."),
+import androidx.annotation.StringRes
+import io.github.bortokox.xiaomiutilitytool.R
+import io.github.bortokox.xiaomiutilitytool.util.str
+enum class Safety(@StringRes private val labelRes: Int, @StringRes private val helpRes: Int) {
+    RECOMMENDED(R.string.safety_recommended, R.string.safety_recommended_help),
+    ADVANCED(R.string.safety_advanced, R.string.safety_advanced_help),
+    EXPERT(R.string.safety_expert, R.string.safety_expert_help),
+    UNSAFE(R.string.safety_unsafe, R.string.safety_unsafe_help),
+    ;
+
+    val label: String get() = str(labelRes)
+    val help: String get() = str(helpRes)
 }
 
-enum class Category(val label: String) {
-    ADS("Ads & analytics"),
-    THIRD_PARTY("Preinstalled 3rd-party apps"),
-    XIAOMI_APPS("Xiaomi apps"),
-    XIAOMI_SERVICES("Xiaomi services"),
-    INPUT("Keyboards"),
-    GAMING("Gaming"),
+enum class Category(@StringRes private val labelRes: Int) {
+    ADS(R.string.cat_ads),
+    THIRD_PARTY(R.string.cat_third_party),
+    XIAOMI_APPS(R.string.cat_xiaomi_apps),
+    XIAOMI_SERVICES(R.string.cat_xiaomi_services),
+    INPUT(R.string.cat_input),
+    GAMING(R.string.cat_gaming),
+    ;
+
+    val label: String get() = str(labelRes)
 }
 
 data class BloatEntry(

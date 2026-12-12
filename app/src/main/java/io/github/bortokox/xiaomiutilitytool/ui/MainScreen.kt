@@ -1,5 +1,7 @@
 package io.github.bortokox.xiaomiutilitytool.ui
 
+import io.github.bortokox.xiaomiutilitytool.util.str
+import io.github.bortokox.xiaomiutilitytool.R
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -71,6 +73,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -115,10 +118,10 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
             TopAppBar(
                 title = {
                     Column {
-                        Text("Xiaomi Utility Tool")
+                        Text(stringResource(R.string.app_name))
                         if (shizuku == ShizukuState.READY) {
                             Text(
-                                "Shizuku ${ShizukuShell.backend()} · ${ShizukuShell.backendName} · user ${vm.repo.userId}",
+                                stringResource(R.string.main_status, ShizukuShell.backend(), ShizukuShell.backendName, vm.repo.userId),
                                 style = MaterialTheme.typography.labelSmall,
                             )
                         }
@@ -126,23 +129,23 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                 },
                 actions = {
                     IconButton(onClick = { vm.reload() }, enabled = shizuku == ShizukuState.READY) {
-                        Icon(Icons.Default.Refresh, "Refresh")
+                        Icon(Icons.Default.Refresh, stringResource(R.string.cd_refresh))
                     }
-                    IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "More") }
+                    IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.cd_more)) }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text("Install APK / APKS / XAPK…") },
+                            text = { Text(stringResource(R.string.menu_install)) },
                             enabled = !ui.running,
                             onClick = { menuOpen = false; installLauncher.launch(arrayOf("*/*")) },
                         )
                         HorizontalDivider()
                         DropdownMenuItem(
-                            text = { Text("Back up app list…") },
+                            text = { Text(stringResource(R.string.menu_backup)) },
                             enabled = shizuku == ShizukuState.READY && !ui.running && ui.apps.isNotEmpty(),
                             onClick = { menuOpen = false; backupLauncher.launch(vm.backupFileName()) },
                         )
                         DropdownMenuItem(
-                            text = { Text("Restore app list…") },
+                            text = { Text(stringResource(R.string.menu_restore)) },
                             enabled = shizuku == ShizukuState.READY && !ui.running && ui.apps.isNotEmpty(),
                             onClick = {
                                 menuOpen = false
@@ -151,14 +154,14 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                         )
                         HorizontalDivider()
                         DropdownMenuItem(
-                            text = { Text("Copy ADB restore script") },
+                            text = { Text(stringResource(R.string.menu_copy_script)) },
                             onClick = {
                                 menuOpen = false
                                 copy(ctx, vm.restoreScriptForRemoved())
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text("Help & safety") },
+                            text = { Text(stringResource(R.string.menu_help)) },
                             onClick = { menuOpen = false; showHelp = true },
                         )
                     }
@@ -199,7 +202,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                             Tab(
                                 selected = ui.tab == t,
                                 onClick = { vm.setTab(t) },
-                                text = { Text(if (count != null) "${t.title} ($count)" else t.title) },
+                                text = { Text(if (count != null) stringResource(R.string.tab_count, t.title, count) else t.title) },
                             )
                         }
                     }
@@ -217,20 +220,20 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                         ui.tab == Tab.TOOLS -> ToolsScreen(ui, vm)
                         ui.loading && ui.apps.isEmpty() -> Centered { CircularProgressIndicator() }
                         ui.error != null -> Centered {
-                            Text("Error: ${ui.error}", color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.error_fmt, ui.error ?: ""), color = MaterialTheme.colorScheme.error)
                         }
                         visible.isEmpty() -> Centered {
                             Text(
                                 when (ui.tab) {
-                                    Tab.BLOAT -> "Nothing left to debloat for the selected safety levels."
-                                    Tab.REMOVED -> "No removed or disabled apps."
-                                    Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS, Tab.TOOLS -> "No apps match."
+                                    Tab.BLOAT -> stringResource(R.string.empty_bloat)
+                                    Tab.REMOVED -> stringResource(R.string.empty_removed)
+                                    Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS, Tab.TOOLS -> stringResource(R.string.empty_match)
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
                         ui.tab == Tab.LANGUAGE && !vm.langRepo.supported -> Centered {
-                            Text("Per-app language needs Android 13 or newer (MIUI 14 / HyperOS).")
+                            Text(stringResource(R.string.lang_unsupported))
                         }
                         ui.tab == Tab.PERMS -> Column(Modifier.fillMaxSize()) {
                             if (ui.permsLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -284,10 +287,10 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
     ui.lastResults?.let { results ->
         AlertDialog(
             onDismissRequest = vm::dismissResults,
-            confirmButton = { TextButton(onClick = vm::dismissResults) { Text("OK") } },
+            confirmButton = { TextButton(onClick = vm::dismissResults) { Text(stringResource(R.string.ok)) } },
             title = {
                 val ok = results.count { it.ok }
-                Text("$ok of ${results.size} succeeded")
+                Text(stringResource(R.string.results_summary, ok, results.size))
             },
             text = {
                 Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
@@ -356,10 +359,10 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
     ui.update?.let { u ->
         AlertDialog(
             onDismissRequest = vm::dismissUpdate,
-            title = { Text("Update available: ${u.version}") },
+            title = { Text(stringResource(R.string.update_title, u.version)) },
             text = {
                 Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
-                    Text("You have ${io.github.bortokox.xiaomiutilitytool.BuildConfig.VERSION_NAME}.")
+                    Text(stringResource(R.string.update_current, io.github.bortokox.xiaomiutilitytool.BuildConfig.VERSION_NAME))
                     if (u.notes.isNotBlank()) {
                         Spacer(Modifier.size(8.dp))
                         Text(u.notes, style = MaterialTheme.typography.bodySmall)
@@ -372,16 +375,16 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     ctx.startActivity(
                         Intent(Intent.ACTION_VIEW, Uri.parse(u.apkUrl ?: u.pageUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
-                }) { Text(if (u.apkUrl != null) "Download" else "Open release") }
+                }) { Text(stringResource(if (u.apkUrl != null) R.string.update_download else R.string.update_open)) }
             },
-            dismissButton = { TextButton(onClick = vm::dismissUpdate) { Text("Later") } },
+            dismissButton = { TextButton(onClick = vm::dismissUpdate) { Text(stringResource(R.string.update_later)) } },
         )
     }
 
     ui.message?.let { msg ->
         AlertDialog(
             onDismissRequest = vm::dismissMessage,
-            confirmButton = { TextButton(onClick = vm::dismissMessage) { Text("OK") } },
+            confirmButton = { TextButton(onClick = vm::dismissMessage) { Text(stringResource(R.string.ok)) } },
             text = { Text(msg) },
         )
     }
@@ -398,7 +401,7 @@ private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             leadingIcon = { Icon(Icons.Default.Search, null) },
-            placeholder = { Text("Search name or package") },
+            placeholder = { Text(stringResource(R.string.search_hint)) },
         )
         Row(
             Modifier.fillMaxWidth().padding(top = 6.dp),
@@ -416,12 +419,12 @@ private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
                 Tab.ALL -> FilterChip(
                     selected = ui.showSystemOnly,
                     onClick = vm::toggleSystemOnly,
-                    label = { Text("System apps only") },
+                    label = { Text(stringResource(R.string.filter_system_only)) },
                 )
                 Tab.POWER, Tab.LANGUAGE, Tab.PERMS -> FilterChip(
                     selected = ui.powerIncludeSystem,
                     onClick = vm::togglePowerSystem,
-                    label = { Text("Include system apps") },
+                    label = { Text(stringResource(R.string.filter_include_system)) },
                 )
                 Tab.REMOVED, Tab.TOOLS -> {}
             }
@@ -432,7 +435,7 @@ private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Preset:", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.preset_label), style = MaterialTheme.typography.labelMedium)
                 Preset.entries.forEach { p ->
                     AssistChip(onClick = { vm.applyPreset(p) }, label = { Text(p.label) })
                 }
@@ -440,7 +443,7 @@ private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
         }
         if (visible.isNotEmpty()) {
             TextButton(onClick = { vm.selectAll(visible) }, contentPadding = ButtonDefaults.TextButtonContentPadding) {
-                Text("Select all ${if (ui.tab in setOf(Tab.POWER, Tab.LANGUAGE, Tab.PERMS)) visible.size else visible.count { !it.isProtected }} shown")
+                Text(stringResource(R.string.select_all_shown, if (ui.tab in setOf(Tab.POWER, Tab.LANGUAGE, Tab.PERMS)) visible.size else visible.count { !it.isProtected }))
             }
         }
     }
@@ -460,7 +463,7 @@ private fun AppRow(app: AppItem, selected: Boolean, onToggle: () -> Unit) {
             Checkbox(checked = selected, onCheckedChange = { onToggle() })
         } else {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Lock, "Protected", tint = MaterialTheme.colorScheme.outline)
+                Icon(Icons.Default.Lock, stringResource(R.string.protected_), tint = MaterialTheme.colorScheme.outline)
             }
         }
         Column(Modifier.weight(1f)) {
@@ -474,11 +477,11 @@ private fun AppRow(app: AppItem, selected: Boolean, onToggle: () -> Unit) {
                 )
                 app.bloat?.let { Spacer(Modifier.width(6.dp)); Badge(it.safety.label, safetyColor(it.safety)) }
                 when (app.status) {
-                    AppStatus.DISABLED -> { Spacer(Modifier.width(6.dp)); Badge("Disabled", Color.Gray) }
-                    AppStatus.REMOVED -> { Spacer(Modifier.width(6.dp)); Badge("Removed", Color.Gray) }
+                    AppStatus.DISABLED -> { Spacer(Modifier.width(6.dp)); Badge(stringResource(R.string.badge_disabled), Color.Gray) }
+                    AppStatus.REMOVED -> { Spacer(Modifier.width(6.dp)); Badge(stringResource(R.string.badge_removed), Color.Gray) }
                     AppStatus.INSTALLED -> {}
                 }
-                if (app.suspended) { Spacer(Modifier.width(6.dp)); Badge("Frozen", Color(0xFF0277BD)) }
+                if (app.suspended) { Spacer(Modifier.width(6.dp)); Badge(stringResource(R.string.badge_frozen), Color(0xFF0277BD)) }
             }
             Text(
                 app.pkg,
@@ -489,7 +492,7 @@ private fun AppRow(app: AppItem, selected: Boolean, onToggle: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
             val desc = when {
-                app.isProtected -> "Protected: removing this can soft-brick the device."
+                app.isProtected -> stringResource(R.string.protected_desc)
                 else -> app.bloat?.description
             }
             desc?.let {
@@ -521,21 +524,21 @@ private fun SelectionBar(
     onConfigure: () -> Unit,
 ) {
     BottomAppBar {
-        TextButton(onClick = onClear) { Text("$count selected ✕") }
+        TextButton(onClick = onClear) { Text(stringResource(R.string.selected_count, count)) }
         Spacer(Modifier.weight(1f))
         if (tab == Tab.PERMS) {
-            Button(onClick = onConfigure, enabled = enabled) { Text("Permissions…") }
+            Button(onClick = onConfigure, enabled = enabled) { Text(stringResource(R.string.btn_permissions)) }
         } else if (tab == Tab.LANGUAGE) {
-            Button(onClick = onConfigure, enabled = enabled) { Text("Set language…") }
+            Button(onClick = onConfigure, enabled = enabled) { Text(stringResource(R.string.btn_set_language)) }
         } else if (tab == Tab.POWER) {
-            Button(onClick = onConfigure, enabled = enabled) { Text("Configure…") }
+            Button(onClick = onConfigure, enabled = enabled) { Text(stringResource(R.string.btn_configure)) }
         } else if (tab == Tab.REMOVED) {
-            Button(onClick = { onAction(Action.RESTORE) }, enabled = enabled) { Text("Restore") }
+            Button(onClick = { onAction(Action.RESTORE) }, enabled = enabled) { Text(Action.RESTORE.verb) }
         } else {
-            TextButton(onClick = { onAction(Action.FREEZE) }, enabled = enabled) { Text("Freeze") }
-            OutlinedButton(onClick = { onAction(Action.DISABLE) }, enabled = enabled) { Text("Disable") }
+            TextButton(onClick = { onAction(Action.FREEZE) }, enabled = enabled) { Text(Action.FREEZE.verb) }
+            OutlinedButton(onClick = { onAction(Action.DISABLE) }, enabled = enabled) { Text(Action.DISABLE.verb) }
             Spacer(Modifier.width(8.dp))
-            Button(onClick = { onAction(Action.REMOVE) }, enabled = enabled) { Text("Remove") }
+            Button(onClick = { onAction(Action.REMOVE) }, enabled = enabled) { Text(Action.REMOVE.verb) }
         }
         Spacer(Modifier.width(8.dp))
     }
@@ -549,19 +552,16 @@ private fun ConfirmDialog(action: Action, targets: List<AppItem>, onConfirm: () 
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("${action.verb} ${targets.size} app(s)?") },
+        title = { Text(stringResource(R.string.confirm_title, action.verb, targets.size)) },
         text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 Text(
                     when (action) {
-                        Action.REMOVE -> "Apps are uninstalled for your user only. They stay in the system " +
-                            "partition and can be restored from the Removed tab, or by a factory reset."
-                        Action.DISABLE -> "Apps are disabled for your user. Some Xiaomi system apps refuse " +
-                            "to be disabled; use Remove for those."
-                        Action.RESTORE -> "Selected apps will be reinstalled / re-enabled / unfrozen."
-                        Action.FREEZE -> "Apps are frozen (pm suspend): they stay installed with their data, " +
-                            "show greyed out and can't run. Unfreeze any time from the Removed tab."
-                        Action.UNFREEZE -> "Selected apps will be unfrozen."
+                        Action.REMOVE -> stringResource(R.string.confirm_remove)
+                        Action.DISABLE -> stringResource(R.string.confirm_disable)
+                        Action.RESTORE -> stringResource(R.string.confirm_restore)
+                        Action.FREEZE -> stringResource(R.string.confirm_freeze)
+                        Action.UNFREEZE -> stringResource(R.string.confirm_unfreeze)
                     },
                 )
                 if (risky.isNotEmpty()) {
@@ -571,10 +571,10 @@ private fun ConfirmDialog(action: Action, targets: List<AppItem>, onConfirm: () 
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.error)
                                 Spacer(Modifier.width(6.dp))
-                                Text("Risky selection", fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.risky_title), fontWeight = FontWeight.Bold)
                             }
                             Text(
-                                "These are Expert/Unsafe or unknown system packages and may break features:",
+                                stringResource(R.string.risky_body),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                             risky.forEach {
@@ -597,7 +597,7 @@ private fun ConfirmDialog(action: Action, targets: List<AppItem>, onConfirm: () 
                 else ButtonDefaults.buttonColors(),
             ) { Text(action.verb) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -612,33 +612,30 @@ private fun ShizukuSetup(state: ShizukuState, ctx: Context, onHelp: () -> Unit) 
                 Text("Shizuku", style = MaterialTheme.typography.titleLarge)
                 Text(
                     when (state) {
-                        ShizukuState.NOT_RUNNING -> "Shizuku is not running. Install Shizuku and start it " +
-                            "via Wireless debugging (no PC needed) or ADB."
-                        ShizukuState.OUTDATED -> "Your Shizuku version is too old. Please update Shizuku."
+                        ShizukuState.NOT_RUNNING -> stringResource(R.string.shizuku_not_running)
+                        ShizukuState.OUTDATED -> stringResource(R.string.shizuku_outdated)
                         ShizukuState.NO_PERMISSION -> if (ShizukuShell.permanentlyDenied())
-                            "Permission was denied. Open Shizuku → Authorized apps and allow Xiaomi Utility Tool."
-                        else "Xiaomi Utility Tool needs Shizuku permission to manage system apps."
-                        ShizukuState.CONNECTING -> "Connecting to Shizuku…"
-                        ShizukuState.READY -> "Ready"
-                        ShizukuState.FAILED -> "Could not connect to Shizuku.\n\n${ShizukuShell.lastError ?: ""}\n\n" +
-                            "Try: stop and restart Shizuku, set Shizuku and Xiaomi Utility Tool battery saver to " +
-                            "\"No restrictions\", then tap Retry."
+                            stringResource(R.string.shizuku_denied)
+                        else stringResource(R.string.shizuku_need_perm)
+                        ShizukuState.CONNECTING -> stringResource(R.string.shizuku_connecting)
+                        ShizukuState.READY -> stringResource(R.string.shizuku_ready)
+                        ShizukuState.FAILED -> stringResource(R.string.shizuku_failed, ShizukuShell.lastError ?: "")
                     },
                 )
                 when (state) {
                     ShizukuState.NO_PERMISSION -> Button(onClick = { ShizukuShell.requestPermission() }) {
-                        Text("Grant permission")
+                        Text(stringResource(R.string.shizuku_grant))
                     }
                     ShizukuState.CONNECTING -> Row(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CircularProgressIndicator()
-                        OutlinedButton(onClick = { ShizukuShell.retry() }) { Text("Retry") }
+                        OutlinedButton(onClick = { ShizukuShell.retry() }) { Text(stringResource(R.string.retry)) }
                     }
                     else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { openShizuku(ctx) }) { Text("Open Shizuku") }
-                        OutlinedButton(onClick = { ShizukuShell.retry() }) { Text("Retry") }
+                        Button(onClick = { openShizuku(ctx) }) { Text(stringResource(R.string.shizuku_open)) }
+                        OutlinedButton(onClick = { ShizukuShell.retry() }) { Text(stringResource(R.string.retry)) }
                     }
                 }
             }
@@ -646,7 +643,7 @@ private fun ShizukuSetup(state: ShizukuState, ctx: Context, onHelp: () -> Unit) 
         TextButton(onClick = onHelp) {
             Icon(Icons.AutoMirrored.Filled.HelpOutline, null)
             Spacer(Modifier.width(6.dp))
-            Text("How to set up on Xiaomi")
+            Text(stringResource(R.string.shizuku_howto))
         }
     }
 }
@@ -655,60 +652,17 @@ private fun ShizukuSetup(state: ShizukuState, ctx: Context, onHelp: () -> Unit) 
 private fun HelpDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-        title = { Text("Help & safety") },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+        title = { Text(stringResource(R.string.menu_help)) },
         text = {
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
-                Text(HELP_TEXT, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.help_text), style = MaterialTheme.typography.bodySmall)
             }
         },
     )
 }
 
-private val HELP_TEXT = """
-SETUP ON XIAOMI (MIUI / HyperOS CN)
-1. Settings → My device → All specs → tap "MIUI/OS version" 7 times to enable Developer options.
-2. Settings → Additional settings → Developer options:
-   • enable USB debugging
-   • enable "USB debugging (Security settings)" (needs a SIM + Xiaomi account; required for some restores)
-   • enable Wireless debugging (Android 11+)
-3. Install Shizuku (GitHub: RikkaApps/Shizuku), open it and tap "Start via Wireless debugging", then pair using the notification.
-4. Return here and grant permission.
 
-Tip: In Security → Battery, set Shizuku to "No restrictions" or MIUI may kill it.
-
-HOW IT WORKS
-• Remove = pm uninstall -k --user 0 <pkg>. The APK stays in /system; nothing is deleted from the partition and data is kept.
-• Disable = pm disable-user. Xiaomi blocks disabling some apps; use Remove instead.
-• Restore = cmd package install-existing / pm enable.
-• A factory reset restores everything.
-
-WHITELIST TAB
-Select apps → Configure… → choose options → Enable (or Revert):
-• Battery optimization whitelist = cmd deviceidle whitelist +<pkg>
-• Autostart = MIUI app-op 10008 set to allow
-• No battery restrictions = RUN_IN_BACKGROUND / RUN_ANY_IN_BACKGROUND allowed, standby bucket "active", and MIUI battery saver set to "No restrictions" (PowerKeeper)
-• Lock in Recents = MIUI ProcessManager locked-app list (same as the padlock in Recents)
-If a change fails, turn on "USB debugging (Security settings)" or use the ⚙ button on the app to open Xiaomi's own settings page.
-
-LANGUAGE TAB (Android 13+)
-Select apps → Set language… → pick a language (or System default to reset). Uses cmd locale set-app-locales, so it works for any app, even if its own settings have no language option. An app can only show languages it includes translations for; the dialog marks which languages the selected apps include.
-
-PERMISSIONS TAB
-Select apps → Permissions… → Allow / Deny per group, or "Deny sensitive" for a quick privacy lockdown (location, camera, mic, contacts, phone, SMS, call log, calendar, files, sensors, clipboard, MIUI pop-ups and lock screen). Uses pm grant / pm revoke and app-ops.
-
-INSTALL APK (menu)
-Installs .apk, split bundles (.apks, .xapk, zip of APKs, incl. XAPK OBB data) through Shizuku, skipping MIUI's installer and security scan. You can also open APK files with Xiaomi Utility Tool from a file manager. If it fails with USER_RESTRICTED, turn on "Install via USB" in Developer options.
-
-SAFETY
-• Stick to "Recommended" unless you know what a package does.
-• Protected (locked) packages can't be touched: removing them can cause boot loops.
-• Before removing a keyboard, browser or launcher, install a replacement and set it as default.
-• Do NOT remove com.xiaomi.xmsf on CN ROMs: most Chinese apps push notifications through it.
-• "Back up app list" saves removed/disabled apps and Whitelist-tab settings to a JSON file. "Restore app list" re-applies it, e.g. after a factory reset, an OTA update that brought apps back, or on another phone. You see a preview first.
-• Use "Copy ADB restore script" from the menu and keep it somewhere. If the phone misbehaves you can run it from a PC with adb.
-• You use this tool at your own risk.
-""".trimIndent()
 
 @Composable
 private fun Centered(content: @Composable () -> Unit) {
@@ -718,7 +672,7 @@ private fun Centered(content: @Composable () -> Unit) {
 private fun copy(ctx: Context, text: String) {
     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     cm.setPrimaryClip(ClipData.newPlainText("restore script", text))
-    Toast.makeText(ctx, "Restore script copied", Toast.LENGTH_SHORT).show()
+    Toast.makeText(ctx, ctx.getString(R.string.script_copied), Toast.LENGTH_SHORT).show()
 }
 
 private fun openShizuku(ctx: Context) {

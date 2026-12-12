@@ -1,5 +1,8 @@
 package io.github.bortokox.xiaomiutilitytool.ui
 
+import androidx.annotation.StringRes
+import io.github.bortokox.xiaomiutilitytool.util.str
+import io.github.bortokox.xiaomiutilitytool.R
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
@@ -42,14 +45,23 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Tab(val title: String) { BLOAT("Bloatware"), ALL("All apps"), REMOVED("Removed"), POWER("Whitelist"), LANGUAGE("Language"), PERMS("Permissions"), TOOLS("Tools") }
+enum class Tab(@StringRes private val titleRes: Int) {
+    BLOAT(R.string.tab_bloat), ALL(R.string.tab_all), REMOVED(R.string.tab_removed), POWER(R.string.tab_power),
+    LANGUAGE(R.string.tab_language), PERMS(R.string.tab_perms), TOOLS(R.string.tab_tools),
+    ;
+
+    val title: String get() = str(titleRes)
+}
 
 /** One-tap selections on the Bloatware tab. */
-enum class Preset(val label: String, val help: String) {
-    SAFE("Safe", "Recommended only: ads, trackers, preinstalled shopping/video apps."),
-    BALANCED("Balanced", "Safe + Advanced ads, 3rd-party and gaming apps. Keeps keyboards and Xiaomi apps."),
-    AGGRESSIVE("Aggressive", "Everything up to Expert, except keyboards. Know what you're removing."),
+enum class Preset(@StringRes private val labelRes: Int, @StringRes private val helpRes: Int) {
+    SAFE(R.string.preset_safe, R.string.preset_safe_help),
+    BALANCED(R.string.preset_balanced, R.string.preset_balanced_help),
+    AGGRESSIVE(R.string.preset_aggressive, R.string.preset_aggressive_help),
     ;
+
+    val label: String get() = str(labelRes)
+    val help: String get() = str(helpRes)
 
     fun matches(e: BloatEntry): Boolean = when (this) {
         SAFE -> e.safety == Safety.RECOMMENDED
@@ -109,7 +121,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val shizuku: StateFlow<ShizukuState> = ShizukuShell.state
 
     init {
-        onlineList.loadCached()?.let { n -> _ui.update { it.copy(bloatListStatus = "Online list (cached): $n apps") } }
+        onlineList.loadCached()?.let { n -> _ui.update { it.copy(bloatListStatus = str(R.string.list_cached, n)) } }
         refreshBloatList(silent = true)
         checkUpdate(silent = true)
         viewModelScope.launch {
@@ -119,7 +131,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     // Firewall rules are lost on reboot: put them back.
                     val failed = firewall.reapply()
                     if (failed > 0) {
-                        _ui.update { s -> s.copy(message = "Couldn't re-apply the internet block for $failed app(s).") }
+                        _ui.update { s -> s.copy(message = str(R.string.firewall_reapply_failed, failed)) }
                     }
                 }
             }
@@ -131,11 +143,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshBloatList(silent: Boolean = false) = viewModelScope.launch {
         runCatching { onlineList.refresh() }
             .onSuccess { n ->
-                _ui.update { it.copy(bloatListStatus = "Online list updated: $n apps") }
+                _ui.update { it.copy(bloatListStatus = str(R.string.list_updated, n)) }
                 if (_ui.value.apps.isNotEmpty()) reload()
             }
             .onFailure { t ->
-                if (!silent) _ui.update { it.copy(message = "Couldn't download the list: ${t.message ?: t}") }
+                if (!silent) _ui.update { it.copy(message = str(R.string.list_download_failed, t.message ?: t.toString())) }
             }
     }
 
@@ -146,11 +158,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     when {
                         info != null -> it.copy(update = info)
                         silent -> it
-                        else -> it.copy(message = "You have the latest version.")
+                        else -> it.copy(message = str(R.string.update_latest))
                     }
                 }
             }
-            .onFailure { t -> if (!silent) _ui.update { it.copy(message = "Update check failed: ${t.message ?: t}") } }
+            .onFailure { t -> if (!silent) _ui.update { it.copy(message = str(R.string.update_failed, t.message ?: t.toString())) } }
     }
 
     fun dismissUpdate() = _ui.update { it.copy(update = null) }
@@ -202,8 +214,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val results = ToolsRepository.GOOGLE_PACKAGES.map { (pkg, name) ->
             val item = apps[pkg]
             when {
-                item == null -> ActionResult(pkg, "Enable $name", false, "Not included in this ROM. Install it with the APK installer.")
-                item.status == AppStatus.INSTALLED && !item.suspended -> ActionResult(pkg, "Enable $name", true, "Already enabled")
+                item == null -> ActionResult(pkg, str(R.string.enable_fmt, name), false, str(R.string.google_not_included))
+                item.status == AppStatus.INSTALLED && !item.suspended -> ActionResult(pkg, str(R.string.enable_fmt, name), true, str(R.string.already_enabled))
                 else -> repo.apply(item, Action.RESTORE)
             }
         }
@@ -287,7 +299,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             .onSuccess { plan -> _ui.update { it.copy(running = false, installPlan = plan) } }
             .onFailure { t ->
                 installer.cleanup()
-                _ui.update { it.copy(running = false, message = "Can't install: ${t.message ?: t}") }
+                _ui.update { it.copy(running = false, message = str(R.string.install_cant, t.message ?: t.toString())) }
             }
     }
 
@@ -395,9 +407,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     it.write(backup.toJson().toByteArray())
                 }
             }
-            "Backup saved: ${backup.removed.size} removed, ${backup.disabled.size} disabled, " +
-                "${backup.power.size} apps with whitelist settings, ${backup.languages.size} app languages."
-        }.getOrElse { "Backup failed: ${it.message ?: it}" }
+            str(R.string.backup_saved, backup.removed.size, backup.disabled.size, backup.power.size, backup.languages.size)
+        }.getOrElse { str(R.string.backup_failed, it.message ?: it.toString()) }
         _ui.update { it.copy(running = false, message = msg) }
     }
 
@@ -413,12 +424,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             RestorePlan.build(backup, _ui.value.apps, loadAllPower(), loadBackupLanguages())
         }.onSuccess { plan ->
             _ui.update {
-                if (plan.isEmpty) it.copy(running = false, message = "Nothing to restore. This phone already matches the backup" +
-                    (if (plan.skipped > 0) " (${plan.skipped} packages not on this phone)." else "."))
+                if (plan.isEmpty) it.copy(running = false, message = if (plan.skipped > 0) str(R.string.restore_nothing_skipped, plan.skipped)
+                    else str(R.string.restore_nothing))
                 else it.copy(running = false, restorePlan = plan)
             }
         }.onFailure { t ->
-            _ui.update { it.copy(running = false, message = "Restore failed: ${t.message ?: t}") }
+            _ui.update { it.copy(running = false, message = str(R.string.restore_failed, t.message ?: t.toString())) }
         }
     }
 

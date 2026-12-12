@@ -1,5 +1,8 @@
 package io.github.bortokox.xiaomiutilitytool.data
 
+import androidx.annotation.StringRes
+import io.github.bortokox.xiaomiutilitytool.util.str
+import io.github.bortokox.xiaomiutilitytool.R
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -23,8 +26,12 @@ data class AppItem(
     val isProtected get() = pkg in BloatList.protected
 }
 
-enum class Action(val verb: String) {
-    REMOVE("Remove"), DISABLE("Disable"), RESTORE("Restore"), FREEZE("Freeze"), UNFREEZE("Unfreeze"),
+enum class Action(@StringRes private val verbRes: Int) {
+    REMOVE(R.string.action_remove), DISABLE(R.string.action_disable), RESTORE(R.string.action_restore),
+    FREEZE(R.string.action_freeze), UNFREEZE(R.string.action_unfreeze),
+    ;
+
+    val verb: String get() = str(verbRes)
 }
 
 data class ActionResult(val pkg: String, val action: String, val ok: Boolean, val message: String)

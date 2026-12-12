@@ -1,5 +1,8 @@
 package io.github.bortokox.xiaomiutilitytool.data
 
+import androidx.annotation.StringRes
+import io.github.bortokox.xiaomiutilitytool.util.str
+import io.github.bortokox.xiaomiutilitytool.R
 import android.content.Context
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
@@ -13,7 +16,7 @@ import kotlinx.coroutines.withContext
  * (pm grant / pm revoke); [appOp] groups are app-ops (cmd appops set).
  */
 enum class PermGroup(
-    val label: String,
+    @StringRes private val labelRes: Int,
     val permissions: List<String> = emptyList(),
     val appOp: String? = null,
     /** Shown in the "deny sensitive" preset. */
@@ -22,19 +25,19 @@ enum class PermGroup(
     /** Internet access, handled by the firewall instead of pm/appops. */
     val firewall: Boolean = false,
 ) {
-    LOCATION("Location", listOf(
+    LOCATION(R.string.perm_location, listOf(
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_BACKGROUND_LOCATION",
     )),
-    CAMERA("Camera", listOf("android.permission.CAMERA")),
-    MICROPHONE("Microphone", listOf("android.permission.RECORD_AUDIO")),
-    CONTACTS("Contacts", listOf(
+    CAMERA(R.string.perm_camera, listOf("android.permission.CAMERA")),
+    MICROPHONE(R.string.perm_microphone, listOf("android.permission.RECORD_AUDIO")),
+    CONTACTS(R.string.perm_contacts, listOf(
         "android.permission.READ_CONTACTS",
         "android.permission.WRITE_CONTACTS",
         "android.permission.GET_ACCOUNTS",
     )),
-    PHONE("Phone", listOf(
+    PHONE(R.string.perm_phone, listOf(
         "android.permission.READ_PHONE_STATE",
         "android.permission.READ_PHONE_NUMBERS",
         "android.permission.CALL_PHONE",
@@ -42,23 +45,23 @@ enum class PermGroup(
         "android.permission.ADD_VOICEMAIL",
         "android.permission.USE_SIP",
     )),
-    CALL_LOG("Call log", listOf(
+    CALL_LOG(R.string.perm_call_log, listOf(
         "android.permission.READ_CALL_LOG",
         "android.permission.WRITE_CALL_LOG",
         "android.permission.PROCESS_OUTGOING_CALLS",
     )),
-    SMS("SMS", listOf(
+    SMS(R.string.perm_sms, listOf(
         "android.permission.SEND_SMS",
         "android.permission.RECEIVE_SMS",
         "android.permission.READ_SMS",
         "android.permission.RECEIVE_WAP_PUSH",
         "android.permission.RECEIVE_MMS",
     )),
-    CALENDAR("Calendar", listOf(
+    CALENDAR(R.string.perm_calendar, listOf(
         "android.permission.READ_CALENDAR",
         "android.permission.WRITE_CALENDAR",
     )),
-    STORAGE("Files & media", listOf(
+    STORAGE(R.string.perm_storage, listOf(
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.READ_MEDIA_IMAGES",
@@ -66,25 +69,26 @@ enum class PermGroup(
         "android.permission.READ_MEDIA_AUDIO",
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
     )),
-    NEARBY("Nearby devices", listOf(
+    NEARBY(R.string.perm_nearby, listOf(
         "android.permission.BLUETOOTH_SCAN",
         "android.permission.BLUETOOTH_CONNECT",
         "android.permission.BLUETOOTH_ADVERTISE",
         "android.permission.NEARBY_WIFI_DEVICES",
         "android.permission.UWB_RANGING",
     ), sensitive = false),
-    SENSORS("Body sensors & activity", listOf(
+    SENSORS(R.string.perm_sensors, listOf(
         "android.permission.BODY_SENSORS",
         "android.permission.BODY_SENSORS_BACKGROUND",
         "android.permission.ACTIVITY_RECOGNITION",
     )),
-    NOTIFICATIONS("Notifications", listOf("android.permission.POST_NOTIFICATIONS"), sensitive = false),
-    INTERNET("Internet (firewall)", listOf("android.permission.INTERNET"), sensitive = false, firewall = true),
-    CLIPBOARD("Read clipboard", appOp = "READ_CLIPBOARD"),
-    BACKGROUND_POPUPS("Pop-ups from background", appOp = "10021", miui = true),
-    LOCK_SCREEN("Show on lock screen", appOp = "10020", miui = true),
+    NOTIFICATIONS(R.string.perm_notifications, listOf("android.permission.POST_NOTIFICATIONS"), sensitive = false),
+    INTERNET(R.string.perm_internet, listOf("android.permission.INTERNET"), sensitive = false, firewall = true),
+    CLIPBOARD(R.string.perm_clipboard, appOp = "READ_CLIPBOARD"),
+    BACKGROUND_POPUPS(R.string.perm_background_popups, appOp = "10021", miui = true),
+    LOCK_SCREEN(R.string.perm_lock_screen, appOp = "10020", miui = true),
     ;
 
+    val label: String get() = str(labelRes)
     val isAppOp get() = appOp != null
 }
 

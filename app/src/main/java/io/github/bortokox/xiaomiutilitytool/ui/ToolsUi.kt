@@ -1,5 +1,7 @@
 package io.github.bortokox.xiaomiutilitytool.ui
 
+import io.github.bortokox.xiaomiutilitytool.util.str
+import io.github.bortokox.xiaomiutilitytool.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -71,7 +73,7 @@ fun PermRow(app: AppItem, perms: Map<PermGroup, PermState>?, selected: Boolean, 
             ) {
                 when {
                     perms == null -> Badge("…", Denied)
-                    perms.isEmpty() -> Badge("No permissions", Denied)
+                    perms.isEmpty() -> Badge(str(R.string.no_permissions), Denied)
                     // Granted first, so the risky ones stand out.
                     else -> perms.entries.sortedBy { it.value != PermState.GRANTED }.forEach { (g, st) ->
                         when (st) {
@@ -93,15 +95,15 @@ fun PermDialog(count: Int, onApply: (Map<PermGroup, PermChange>) -> Unit, onDism
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Permissions for $count app(s)") },
+        title = { Text(str(R.string.perm_title, count)) },
         text = {
             Column {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         changes = PermGroup.entries.associateWith { if (it.sensitive) PermChange.DENY else PermChange.KEEP }
-                    }) { Text("Deny sensitive") }
+                    }) { Text(str(R.string.perm_deny_sensitive)) }
                     TextButton(onClick = { changes = PermGroup.entries.associateWith { PermChange.KEEP } }) {
-                        Text("Clear")
+                        Text(str(R.string.clear))
                     }
                 }
                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
@@ -117,7 +119,7 @@ fun PermDialog(count: Int, onApply: (Map<PermGroup, PermChange>) -> Unit, onDism
                                     Text("MIUI", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 }
                             }
-                            listOf(PermChange.ALLOW to "Allow", PermChange.DENY to "Deny").forEach { (c, t) ->
+                            listOf(PermChange.ALLOW to str(R.string.allow), PermChange.DENY to str(R.string.deny)).forEach { (c, t) ->
                                 Spacer(Modifier.width(4.dp))
                                 FilterChip(
                                     selected = changes[g] == c,
@@ -130,8 +132,7 @@ fun PermDialog(count: Int, onApply: (Map<PermGroup, PermChange>) -> Unit, onDism
                 }
                 Spacer(Modifier.size(6.dp))
                 Text(
-                    "Unselected rows stay as they are. Apps restart when a permission is revoked. Groups an app " +
-                        "doesn't request are skipped.",
+                    str(R.string.perm_note),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -141,9 +142,9 @@ fun PermDialog(count: Int, onApply: (Map<PermGroup, PermChange>) -> Unit, onDism
             Button(
                 onClick = { onApply(changes) },
                 enabled = changes.values.any { it != PermChange.KEEP },
-            ) { Text("Apply") }
+            ) { Text(str(R.string.apply)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
     )
 }
 
@@ -162,40 +163,40 @@ fun InstallDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("${plan.kind}: ${plan.label}") },
+        title = { Text(str(R.string.install_title, kindLabel(plan.kind), plan.label)) },
         text = {
             Column {
                 Text(plan.pkg, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
                 Spacer(Modifier.size(6.dp))
-                Text("Version: ${plan.versionName ?: "?"} (${plan.versionCode})")
+                Text(str(R.string.install_version, plan.versionName ?: "?", plan.versionCode))
                 if (plan.installedVersionCode != null) {
                     Text(
-                        "Installed: ${plan.installedVersionName ?: "?"} (${plan.installedVersionCode})",
+                        str(R.string.install_installed, plan.installedVersionName ?: "?", plan.installedVersionCode),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Text(
                     buildString {
                         append("%.1f MB".format(plan.totalSize / 1_048_576.0))
-                        if (plan.apks.size > 1) append(" · ${plan.apks.size} split APKs")
-                        if (plan.obbs.isNotEmpty()) append(" · ${plan.obbs.size} OBB file(s)")
+                        if (plan.apks.size > 1) append(str(R.string.install_splits, plan.apks.size))
+                        if (plan.obbs.isNotEmpty()) append(str(R.string.install_obbs, plan.obbs.size))
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.size(8.dp))
-                CheckRow("Allow downgrade", allowDowngrade) { allowDowngrade = it }
-                CheckRow("Grant all requested permissions", grantAll) { grantAll = it }
+                CheckRow(str(R.string.install_allow_downgrade), allowDowngrade) { allowDowngrade = it }
+                CheckRow(str(R.string.install_grant_all), grantAll) { grantAll = it }
                 if (downgrade) {
                     Text(
-                        "This is older than the installed version. Downgrading may fail or break the app's data.",
+                        str(R.string.install_downgrade_warn),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
                 if (!canInstall) {
                     Text(
-                        "Shizuku isn't connected yet.",
+                        str(R.string.install_no_shizuku),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -203,9 +204,9 @@ fun InstallDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onInstall(allowDowngrade, grantAll) }, enabled = canInstall) { Text("Install") }
+            Button(onClick = { onInstall(allowDowngrade, grantAll) }, enabled = canInstall) { Text(str(R.string.install)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
     )
 }
 
@@ -219,4 +220,12 @@ private fun CheckRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit
         Spacer(Modifier.width(8.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium)
     }
+}
+
+private fun kindLabel(kind: String) = when (kind) {
+    "New install" -> str(R.string.install_new)
+    "Update" -> str(R.string.install_update)
+    "Reinstall" -> str(R.string.install_reinstall)
+    "Downgrade" -> str(R.string.install_downgrade)
+    else -> kind
 }

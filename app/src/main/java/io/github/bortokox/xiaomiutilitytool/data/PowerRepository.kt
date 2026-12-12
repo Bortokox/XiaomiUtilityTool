@@ -1,5 +1,8 @@
 package io.github.bortokox.xiaomiutilitytool.data
 
+import androidx.annotation.StringRes
+import io.github.bortokox.xiaomiutilitytool.util.str
+import io.github.bortokox.xiaomiutilitytool.R
 import io.github.bortokox.xiaomiutilitytool.shell.MiuiProcessManager
 import io.github.bortokox.xiaomiutilitytool.shell.ShizukuShell
 import org.json.JSONArray
@@ -23,23 +26,15 @@ data class PowerStatus(
         }
 }
 
-enum class PowerOption(val label: String, val help: String) {
-    WHITELIST(
-        "Battery optimization whitelist",
-        "Exempt from Doze and App Standby (deviceidle whitelist).",
-    ),
-    AUTOSTART(
-        "Autostart",
-        "Let the app start itself in the background (MIUI Autostart permission).",
-    ),
-    NO_RESTRICTIONS(
-        "No battery restrictions",
-        "MIUI battery saver set to \"No restrictions\", background running allowed, standby bucket active.",
-    ),
-    LOCK_RECENTS(
-        "Lock in Recents",
-        "Same as the padlock in Recents: \"Clear all\" and memory cleanup won't close the app.",
-    ),
+enum class PowerOption(@StringRes private val labelRes: Int, @StringRes private val helpRes: Int) {
+    WHITELIST(R.string.power_whitelist, R.string.power_whitelist_help),
+    AUTOSTART(R.string.power_autostart, R.string.power_autostart_help),
+    NO_RESTRICTIONS(R.string.power_no_restrictions, R.string.power_no_restrictions_help),
+    LOCK_RECENTS(R.string.power_lock_recents, R.string.power_lock_recents_help),
+    ;
+
+    val label: String get() = str(labelRes)
+    val help: String get() = str(helpRes)
 }
 
 const val MIUI_NO_RESTRICT = "noRestrict"
