@@ -11,6 +11,12 @@ An Android app that uses **Shizuku** to debloat **Chinese (CN) MIUI / HyperOS** 
 - Batch actions, a warning before risky selections, and a result report for each package.
 - **Language tab** (Android 13+): set the language of any installed app independently of the system language, or reset it to the system default. The picker shows which languages the selected apps actually include translations for.
 - **Permissions tab**: see which sensitive permissions each app holds, and allow or deny them for many apps at once. **Deny sensitive** locks down location, camera, microphone, contacts, phone, SMS, call log, calendar, files, sensors, clipboard reading and MIUI's background pop-ups / lock-screen display in one tap.
+- **Presets** on the Bloatware tab: **Safe**, **Balanced** or **Aggressive** select the matching apps in one tap.
+- **Freeze**: suspend apps (`pm suspend`) instead of removing them; they stay installed but can't run. Unfreeze from the Removed tab.
+- **Firewall**: block internet access per app (Permissions tab → Internet), no VPN or root. Android clears the rules at reboot; the app re-applies them when you open it.
+- **Tools tab**: default apps (launcher, browser, SMS, phone, keyboard), Private DNS presets (AdGuard ad blocking, Cloudflare, Google, Quad9, custom), animation speed, refresh rate, screen density, Google services status and enable, and shortcuts to hidden Xiaomi / Android settings screens.
+- **Online bloat list**: the app downloads [`bloatlist.json`](bloatlist.json) from this repo's `main` branch, so the list can be improved without a new APK (built-in list as fallback). Pull requests welcome.
+- **Update check**: the app tells you when a newer GitHub release is available.
 - **APK installer** (menu, or "Open with" from a file manager): installs `.apk`, split bundles (`.apks`, `.xapk`, zip of APKs, including XAPK OBB data) through Shizuku, skipping MIUI's installer, security scan and timers.
 - **Back up / Restore app list** (menu): saves removed and disabled apps plus Whitelist-tab settings and app languages to a JSON file. Restore shows a preview of only what differs, then re-applies it. Use it after a factory reset, after an OTA update that brings bloat back, or on a second phone.
 - **Copy ADB restore script** (menu): a script you can run with `adb shell` to recover from a PC.
@@ -27,6 +33,11 @@ An Android app that uses **Shizuku** to debloat **Chinese (CN) MIUI / HyperOS** 
 | Lock in Recents | MIUI `ProcessManager.updateApplicationLockedState` via Shizuku (persisted in `settings system locked_apps`) |
 | App language | `cmd locale set-app-locales <pkg> --user 0 --locales <tag>` (no `--locales` = reset) |
 | Permissions | `pm grant` / `pm revoke`, `cmd appops set <pkg> READ_CLIPBOARD`, MIUI ops `10021` (background pop-ups) and `10020` (lock screen) |
+| Freeze | `pm suspend` / `pm unsuspend` |
+| Firewall | `cmd connectivity set-chain3-enabled true`, `cmd connectivity set-package-networking-enabled false <pkg>` |
+| Default apps | `cmd role add-role-holder`, `ime set` |
+| Private DNS | `settings put global private_dns_mode` / `private_dns_specifier` |
+| Display | `settings put global *_animation_scale`, `wm density`, `settings put system peak_refresh_rate` / `min_refresh_rate` |
 | Install APK | `pm install-create` → `pm install-write` (each split) → `pm install-commit` |
 | No restrictions | `appops RUN_IN_BACKGROUND/RUN_ANY_IN_BACKGROUND allow`, `am set-standby-bucket active`, MIUI PowerKeeper `bgControl=noRestrict` |
 

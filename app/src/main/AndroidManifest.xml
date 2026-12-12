@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Online bloat list and update check (GitHub only). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Needed to see every installed package (incl. system apps) and their labels. -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"

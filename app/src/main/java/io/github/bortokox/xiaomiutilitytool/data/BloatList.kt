@@ -142,13 +142,27 @@ object BloatList {
         e("com.miui.guardprovider", "Guard provider", "Security scan provider used by Security app.", Category.XIAOMI_SERVICES, U),
     )
 
-    val byPackage: Map<String, BloatEntry> = entries.associateBy { it.pkg }
+    private val builtinByPackage: Map<String, BloatEntry> = entries.associateBy { it.pkg }
+
+    /** Entries from the online list (see [OnlineBloatList]); they add to / override the built-in ones. */
+    @Volatile private var remoteByPackage: Map<String, BloatEntry> = emptyMap()
+    @Volatile private var remoteProtected: Set<String> = emptySet()
+
+    val byPackage: Map<String, BloatEntry> get() = builtinByPackage + remoteByPackage
+
+    /** Installs an online list. Protection can only be added, never removed. */
+    fun applyRemote(entries: List<BloatEntry>, protectedPkgs: Set<String>) {
+        remoteByPackage = entries.filter { it.pkg !in builtinProtected }.associateBy { it.pkg }
+        remoteProtected = protectedPkgs
+    }
+
+    val protected: Set<String> get() = builtinProtected + remoteProtected
 
     /**
      * Packages that can soft-brick the phone (boot loop, no UI, no installer).
      * The app refuses to touch them, even from the "All apps" tab.
      */
-    val protected: Set<String> = setOf(
+    private val builtinProtected: Set<String> = setOf(
         "android",
         "com.android.systemui",
         "com.android.settings",

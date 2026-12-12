@@ -11,6 +11,17 @@ import io.github.bortokox.xiaomiutilitytool.data.AppRepository
 import io.github.bortokox.xiaomiutilitytool.data.AppStatus
 import io.github.bortokox.xiaomiutilitytool.data.ApkInstaller
 import io.github.bortokox.xiaomiutilitytool.data.Backup
+import io.github.bortokox.xiaomiutilitytool.data.BloatEntry
+import io.github.bortokox.xiaomiutilitytool.data.Category
+import io.github.bortokox.xiaomiutilitytool.data.FirewallRepository
+import io.github.bortokox.xiaomiutilitytool.data.HiddenSetting
+import io.github.bortokox.xiaomiutilitytool.data.KeyboardInfo
+import io.github.bortokox.xiaomiutilitytool.data.OnlineBloatList
+import io.github.bortokox.xiaomiutilitytool.data.RoleInfo
+import io.github.bortokox.xiaomiutilitytool.data.ToolsRepository
+import io.github.bortokox.xiaomiutilitytool.data.TweakState
+import io.github.bortokox.xiaomiutilitytool.data.UpdateChecker
+import io.github.bortokox.xiaomiutilitytool.data.UpdateInfo
 import io.github.bortokox.xiaomiutilitytool.data.InstallPlan
 import io.github.bortokox.xiaomiutilitytool.data.PermChange
 import io.github.bortokox.xiaomiutilitytool.data.PermGroup
@@ -31,7 +42,29 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Tab(val title: String) { BLOAT("Bloatware"), ALL("All apps"), REMOVED("Removed"), POWER("Whitelist"), LANGUAGE("Language"), PERMS("Permissions") }
+enum class Tab(val title: String) { BLOAT("Bloatware"), ALL("All apps"), REMOVED("Removed"), POWER("Whitelist"), LANGUAGE("Language"), PERMS("Permissions"), TOOLS("Tools") }
+
+/** One-tap selections on the Bloatware tab. */
+enum class Preset(val label: String, val help: String) {
+    SAFE("Safe", "Recommended only: ads, trackers, preinstalled shopping/video apps."),
+    BALANCED("Balanced", "Safe + Advanced ads, 3rd-party and gaming apps. Keeps keyboards and Xiaomi apps."),
+    AGGRESSIVE("Aggressive", "Everything up to Expert, except keyboards. Know what you're removing."),
+    ;
+
+    fun matches(e: BloatEntry): Boolean = when (this) {
+        SAFE -> e.safety == Safety.RECOMMENDED
+        BALANCED -> e.safety == Safety.RECOMMENDED ||
+            (e.safety == Safety.ADVANCED && e.category in setOf(Category.ADS, Category.THIRD_PARTY, Category.GAMING))
+        AGGRESSIVE -> e.safety != Safety.UNSAFE && e.category != Category.INPUT
+    }
+}
+
+data class ToolsState(
+    val loading: Boolean = false,
+    val roles: List<RoleInfo> = emptyList(),
+    val keyboards: KeyboardInfo? = null,
+    val tweaks: TweakState? = null,
+)
 
 data class UiState(
     val apps: List<AppItem> = emptyList(),
@@ -54,6 +87,9 @@ data class UiState(
     val perms: Map<String, Map<PermGroup, PermState>> = emptyMap(),
     val permsLoading: Boolean = false,
     val installPlan: InstallPlan? = null,
+    val tools: ToolsState = ToolsState(),
+    val update: UpdateInfo? = null,
+    val bloatListStatus: String? = null,
     val restorePlan: RestorePlan? = null,
     val message: String? = null,
 )
@@ -62,7 +98,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val repo = AppRepository(app)
     val powerRepo = PowerRepository(repo.userId)
     val langRepo = LanguageRepository(app, repo.userId)
-    val permRepo = PermissionRepository(app, repo.userId)
+    val firewall = FirewallRepository(app)
+    val permRepo = PermissionRepository(app, repo.userId, firewall)
+    val toolsRepo = ToolsRepository(app, repo.userId)
+    private val onlineList = OnlineBloatList(app)
     private val installer = ApkInstaller(app, repo.userId)
 
     private val _ui = MutableStateFlow(UiState())
@@ -70,9 +109,106 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val shizuku: StateFlow<ShizukuState> = ShizukuShell.state
 
     init {
+        onlineList.loadCached()?.let { n -> _ui.update { it.copy(bloatListStatus = "Online list (cached): $n apps") } }
+        refreshBloatList(silent = true)
+        checkUpdate(silent = true)
         viewModelScope.launch {
-            ShizukuShell.state.collect { if (it == ShizukuState.READY) reload() }
+            ShizukuShell.state.collect {
+                if (it == ShizukuState.READY) {
+                    reload()
+                    // Firewall rules are lost on reboot: put them back.
+                    val failed = firewall.reapply()
+                    if (failed > 0) {
+                        _ui.update { s -> s.copy(message = "Couldn't re-apply the internet block for $failed app(s).") }
+                    }
+                }
+            }
         }
+    }
+
+    // ---------------- Online list & updates ----------------
+
+    fun refreshBloatList(silent: Boolean = false) = viewModelScope.launch {
+        runCatching { onlineList.refresh() }
+            .onSuccess { n ->
+                _ui.update { it.copy(bloatListStatus = "Online list updated: $n apps") }
+                if (_ui.value.apps.isNotEmpty()) reload()
+            }
+            .onFailure { t ->
+                if (!silent) _ui.update { it.copy(message = "Couldn't download the list: ${t.message ?: t}") }
+            }
+    }
+
+    fun checkUpdate(silent: Boolean = false) = viewModelScope.launch {
+        runCatching { UpdateChecker.check(io.github.bortokox.xiaomiutilitytool.BuildConfig.VERSION_NAME) }
+            .onSuccess { info ->
+                _ui.update {
+                    when {
+                        info != null -> it.copy(update = info)
+                        silent -> it
+                        else -> it.copy(message = "You have the latest version.")
+                    }
+                }
+            }
+            .onFailure { t -> if (!silent) _ui.update { it.copy(message = "Update check failed: ${t.message ?: t}") } }
+    }
+
+    fun dismissUpdate() = _ui.update { it.copy(update = null) }
+
+    // ---------------- Presets ----------------
+
+    fun applyPreset(p: Preset) = _ui.update { s ->
+        val pick = s.apps.filter { a ->
+            a.bloat != null && a.status == AppStatus.INSTALLED && !a.isProtected && p.matches(a.bloat)
+        }
+        val tiers = pick.mapNotNull { it.bloat?.safety }.toSet()
+        s.copy(safetyFilter = s.safetyFilter + tiers, selected = pick.map { it.pkg }.toSet())
+    }
+
+    // ---------------- Tools ----------------
+
+    fun loadTools() = viewModelScope.launch {
+        if (ShizukuShell.state.value != ShizukuState.READY) return@launch
+        _ui.update { it.copy(tools = it.tools.copy(loading = true)) }
+        runCatching {
+            ToolsState(false, toolsRepo.roles(), toolsRepo.keyboards(), toolsRepo.tweaks())
+        }.onSuccess { t -> _ui.update { it.copy(tools = t) } }
+            .onFailure { e -> _ui.update { it.copy(tools = it.tools.copy(loading = false), error = e.message ?: e.toString()) } }
+    }
+
+    /** Runs a tool action, shows its result and refreshes the Tools data. */
+    private fun tool(block: suspend () -> ActionResult) = viewModelScope.launch {
+        _ui.update { it.copy(running = true) }
+        val r = block()
+        _ui.update { it.copy(running = false, lastResults = listOf(r)) }
+        loadTools()
+    }
+
+    fun setRole(role: String, pkg: String) = tool { toolsRepo.setRole(role, pkg) }
+    fun setKeyboard(id: String) = tool { toolsRepo.setKeyboard(id) }
+    fun setPrivateDns(host: String?) = tool { toolsRepo.setPrivateDns(host) }
+    fun setAnimationScale(v: Float) = tool { toolsRepo.setAnimationScale(v) }
+    fun setDensity(dpi: Int?) = tool { toolsRepo.setDensity(dpi) }
+    fun setRefreshRate(hz: Int?) = tool { toolsRepo.setRefreshRate(hz) }
+
+    fun openHidden(h: HiddenSetting) = viewModelScope.launch {
+        val r = toolsRepo.open(h)
+        if (!r.ok) _ui.update { it.copy(message = "${h.title}: ${r.message}") }
+    }
+
+    /** Re-installs / enables / unfreezes the core Google packages that exist on the ROM. */
+    fun enableGoogle() = viewModelScope.launch {
+        val apps = _ui.value.apps.associateBy { it.pkg }
+        val results = ToolsRepository.GOOGLE_PACKAGES.map { (pkg, name) ->
+            val item = apps[pkg]
+            when {
+                item == null -> ActionResult(pkg, "Enable $name", false, "Not included in this ROM. Install it with the APK installer.")
+                item.status == AppStatus.INSTALLED && !item.suspended -> ActionResult(pkg, "Enable $name", true, "Already enabled")
+                else -> repo.apply(item, Action.RESTORE)
+            }
+        }
+        _ui.update { it.copy(lastResults = results) }
+        reload()
     }
 
     fun reload() = viewModelScope.launch {
@@ -96,6 +232,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (t == Tab.POWER) loadPower()
         if (t == Tab.LANGUAGE) loadLanguages()
         if (t == Tab.PERMS) loadPerms()
+        if (t == Tab.TOOLS) loadTools()
     }
 
     /** "Include system apps" chip, shared by the Whitelist and Language tabs. */
@@ -311,7 +448,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     Tab.BLOAT -> a.bloat != null && a.status == AppStatus.INSTALLED &&
                         a.bloat.safety in s.safetyFilter
                     Tab.ALL -> a.status != AppStatus.REMOVED && (!s.showSystemOnly || a.isSystem)
-                    Tab.REMOVED -> a.status != AppStatus.INSTALLED
+                    Tab.REMOVED -> a.status != AppStatus.INSTALLED || a.suspended
+                    Tab.TOOLS -> false
                     Tab.POWER, Tab.LANGUAGE, Tab.PERMS -> a.status != AppStatus.REMOVED && (s.powerIncludeSystem || !a.isSystem)
                 }
             }

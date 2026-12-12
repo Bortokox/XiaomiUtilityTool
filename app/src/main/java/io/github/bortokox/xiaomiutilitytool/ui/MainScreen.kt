@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -191,9 +192,9 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     ScrollableTabRow(selectedTabIndex = ui.tab.ordinal, edgePadding = 8.dp) {
                         Tab.entries.forEach { t ->
                             val count = when (t) {
-                                Tab.REMOVED -> ui.apps.count { it.status != AppStatus.INSTALLED }
+                                Tab.REMOVED -> ui.apps.count { it.status != AppStatus.INSTALLED || it.suspended }
                                 Tab.BLOAT -> ui.apps.count { it.bloat != null && it.status == AppStatus.INSTALLED }
-                                Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS -> null
+                                Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS, Tab.TOOLS -> null
                             }
                             Tab(
                                 selected = ui.tab == t,
@@ -202,7 +203,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                             )
                         }
                     }
-                    Filters(ui, vm, visible)
+                    if (ui.tab != Tab.TOOLS) Filters(ui, vm, visible)
                     if (ui.running && ui.progress != null && ui.progress!!.second > 0) {
                         val (done, total) = ui.progress!!
                         LinearProgressIndicator(
@@ -213,6 +214,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
                     when {
+                        ui.tab == Tab.TOOLS -> ToolsScreen(ui, vm)
                         ui.loading && ui.apps.isEmpty() -> Centered { CircularProgressIndicator() }
                         ui.error != null -> Centered {
                             Text("Error: ${ui.error}", color = MaterialTheme.colorScheme.error)
@@ -222,7 +224,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                                 when (ui.tab) {
                                     Tab.BLOAT -> "Nothing left to debloat for the selected safety levels."
                                     Tab.REMOVED -> "No removed or disabled apps."
-                                    Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS -> "No apps match."
+                                    Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS, Tab.TOOLS -> "No apps match."
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                             )
@@ -351,6 +353,31 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
         )
     }
 
+    ui.update?.let { u ->
+        AlertDialog(
+            onDismissRequest = vm::dismissUpdate,
+            title = { Text("Update available: ${u.version}") },
+            text = {
+                Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                    Text("You have ${io.github.bortokox.xiaomiutilitytool.BuildConfig.VERSION_NAME}.")
+                    if (u.notes.isNotBlank()) {
+                        Spacer(Modifier.size(8.dp))
+                        Text(u.notes, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    vm.dismissUpdate()
+                    ctx.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(u.apkUrl ?: u.pageUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }) { Text(if (u.apkUrl != null) "Download" else "Open release") }
+            },
+            dismissButton = { TextButton(onClick = vm::dismissUpdate) { Text("Later") } },
+        )
+    }
+
     ui.message?.let { msg ->
         AlertDialog(
             onDismissRequest = vm::dismissMessage,
@@ -396,7 +423,19 @@ private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
                     onClick = vm::togglePowerSystem,
                     label = { Text("Include system apps") },
                 )
-                Tab.REMOVED -> {}
+                Tab.REMOVED, Tab.TOOLS -> {}
+            }
+        }
+        if (ui.tab == Tab.BLOAT) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Preset:", style = MaterialTheme.typography.labelMedium)
+                Preset.entries.forEach { p ->
+                    AssistChip(onClick = { vm.applyPreset(p) }, label = { Text(p.label) })
+                }
             }
         }
         if (visible.isNotEmpty()) {
@@ -439,6 +478,7 @@ private fun AppRow(app: AppItem, selected: Boolean, onToggle: () -> Unit) {
                     AppStatus.REMOVED -> { Spacer(Modifier.width(6.dp)); Badge("Removed", Color.Gray) }
                     AppStatus.INSTALLED -> {}
                 }
+                if (app.suspended) { Spacer(Modifier.width(6.dp)); Badge("Frozen", Color(0xFF0277BD)) }
             }
             Text(
                 app.pkg,
@@ -492,6 +532,7 @@ private fun SelectionBar(
         } else if (tab == Tab.REMOVED) {
             Button(onClick = { onAction(Action.RESTORE) }, enabled = enabled) { Text("Restore") }
         } else {
+            TextButton(onClick = { onAction(Action.FREEZE) }, enabled = enabled) { Text("Freeze") }
             OutlinedButton(onClick = { onAction(Action.DISABLE) }, enabled = enabled) { Text("Disable") }
             Spacer(Modifier.width(8.dp))
             Button(onClick = { onAction(Action.REMOVE) }, enabled = enabled) { Text("Remove") }
@@ -517,7 +558,10 @@ private fun ConfirmDialog(action: Action, targets: List<AppItem>, onConfirm: () 
                             "partition and can be restored from the Removed tab, or by a factory reset."
                         Action.DISABLE -> "Apps are disabled for your user. Some Xiaomi system apps refuse " +
                             "to be disabled; use Remove for those."
-                        Action.RESTORE -> "Selected apps will be reinstalled / re-enabled."
+                        Action.RESTORE -> "Selected apps will be reinstalled / re-enabled / unfrozen."
+                        Action.FREEZE -> "Apps are frozen (pm suspend): they stay installed with their data, " +
+                            "show greyed out and can't run. Unfreeze any time from the Removed tab."
+                        Action.UNFREEZE -> "Selected apps will be unfrozen."
                     },
                 )
                 if (risky.isNotEmpty()) {

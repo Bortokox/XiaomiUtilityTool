@@ -1,0 +1,673 @@
+{
+  "format": "xiaomi-utility-tool-bloatlist",
+  "version": 1,
+  "updated": "2026-12-12",
+  "entries": [
+    {
+      "pkg": "com.miui.analytics",
+      "name": "MIUI Analytics",
+      "description": "Usage data collection and reporting.",
+      "category": "ADS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.miui.systemAdSolution",
+      "name": "MSA (system ads)",
+      "description": "Serves ads inside system apps, splash ads.",
+      "category": "ADS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.xiaomi.ab",
+      "name": "Xiaomi A/B testing",
+      "description": "Remote feature experiments / telemetry.",
+      "category": "ADS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.miui.daemon",
+      "name": "MIUI Daemon",
+      "description": "Background performance and usage statistics collector.",
+      "category": "ADS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.bugreport",
+      "name": "Bug report",
+      "description": "Feedback and log uploader.",
+      "category": "ADS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.miui.miservice",
+      "name": "Services & feedback",
+      "description": "Support center and feedback app.",
+      "category": "ADS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.miui.hybrid",
+      "name": "Quick Apps",
+      "description": "Mini-app (快应用) runtime, often used to push promoted content.",
+      "category": "ADS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.miui.hybrid.accessory",
+      "name": "Quick Apps accessory",
+      "description": "Companion of Quick Apps.",
+      "category": "ADS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.miui.contentextension",
+      "name": "Taplus",
+      "description": "Long-press content recognition / suggestions.",
+      "category": "ADS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.miui.newhome",
+      "name": "Content center",
+      "description": "News feed on the home screen.",
+      "category": "ADS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.miui.personalassistant",
+      "name": "App vault",
+      "description": "Left-of-home-screen card feed.",
+      "category": "ADS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.thirdappassistant",
+      "name": "3rd-party app assistant",
+      "description": "Recommends / tracks third-party app usage.",
+      "category": "ADS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.xiaomi.mirecycle",
+      "name": "Mi Recycle",
+      "description": "Phone trade-in service.",
+      "category": "ADS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.miui.yellowpage",
+      "name": "Yellow pages",
+      "description": "Business directory and caller ID in Dialer (CN).",
+      "category": "ADS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.taobao.taobao",
+      "name": "Taobao",
+      "description": "Shopping app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.jingdong.app.mall",
+      "name": "JD.com",
+      "description": "Shopping app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.xunmeng.pinduoduo",
+      "name": "Pinduoduo",
+      "description": "Shopping app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.taobao.idlefish",
+      "name": "Xianyu",
+      "description": "Second-hand marketplace (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.ss.android.ugc.aweme",
+      "name": "Douyin",
+      "description": "Short video app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.smile.gifmaker",
+      "name": "Kuaishou",
+      "description": "Short video app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.ss.android.article.news",
+      "name": "Toutiao",
+      "description": "News app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.dragon.read",
+      "name": "Fanqie Novel",
+      "description": "Reading app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.sina.weibo",
+      "name": "Weibo",
+      "description": "Social app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.zhihu.android",
+      "name": "Zhihu",
+      "description": "Q&A app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.baidu.searchbox",
+      "name": "Baidu",
+      "description": "Search app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.UCMobile",
+      "name": "UC Browser",
+      "description": "Browser (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.tencent.qqlive",
+      "name": "Tencent Video",
+      "description": "Video app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.qiyi.video",
+      "name": "iQIYI",
+      "description": "Video app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.youku.phone",
+      "name": "Youku",
+      "description": "Video app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.tencent.qqmusic",
+      "name": "QQ Music",
+      "description": "Music app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.netease.cloudmusic",
+      "name": "NetEase Music",
+      "description": "Music app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.autonavi.minimap",
+      "name": "Amap",
+      "description": "Maps app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.baidu.BaiduMap",
+      "name": "Baidu Maps",
+      "description": "Maps app (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.eg.android.AlipayGphone",
+      "name": "Alipay",
+      "description": "Payments. Keep if you use it.",
+      "category": "THIRD_PARTY",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.tencent.mm",
+      "name": "WeChat",
+      "description": "Messaging. Keep if you use it.",
+      "category": "THIRD_PARTY",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.tencent.mobileqq",
+      "name": "QQ",
+      "description": "Messaging (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "cn.wps.moffice_eng",
+      "name": "WPS Office",
+      "description": "Office suite (preinstalled).",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.duokan.reader",
+      "name": "Duokan reader",
+      "description": "E-book store / reader.",
+      "category": "THIRD_PARTY",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.miui.video",
+      "name": "Mi Video",
+      "description": "Video player / streaming storefront.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.player",
+      "name": "Mi Music",
+      "description": "Music player / streaming storefront.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.android.browser",
+      "name": "Mi Browser",
+      "description": "Xiaomi browser (CN). Install another browser first.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.xiaomi.shop",
+      "name": "Xiaomi Mall",
+      "description": "Xiaomi online store.",
+      "category": "XIAOMI_APPS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.xiaomi.youpin",
+      "name": "Xiaomi Youpin",
+      "description": "Xiaomi crowdfunding store.",
+      "category": "XIAOMI_APPS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.xiaomi.vipaccount",
+      "name": "Xiaomi Community",
+      "description": "Forum / community app.",
+      "category": "XIAOMI_APPS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.miui.voiceassist",
+      "name": "XiaoAi assistant",
+      "description": "Voice assistant.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.xiaomi.aiasst.service",
+      "name": "AI call assistant",
+      "description": "AI call screening / answering.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.xiaomi.aiasst.vision",
+      "name": "AI subtitles",
+      "description": "Live captions / AI vision.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.virtualsim",
+      "name": "Mi Mobile (virtual SIM)",
+      "description": "Travel data / virtual SIM service.",
+      "category": "XIAOMI_APPS",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.xiaomi.mibrain.speech",
+      "name": "Speech engine",
+      "description": "XiaoAi speech recognition engine.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.translation.kingsoft",
+      "name": "Translation (Kingsoft)",
+      "description": "Translation engine.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.translation.youdao",
+      "name": "Translation (Youdao)",
+      "description": "Translation engine.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.translation.xmcloud",
+      "name": "Translation (Xiaomi)",
+      "description": "Translation engine.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.translationservice",
+      "name": "Translation service",
+      "description": "Translation framework.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.duokan.phone.remotecontroller",
+      "name": "Mi Remote",
+      "description": "IR remote control app.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.mipay.wallet",
+      "name": "Mi Wallet",
+      "description": "Wallet / NFC transit cards. Keep if you pay with NFC.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.nextpay",
+      "name": "Mi Pay",
+      "description": "Payment service. Keep if you pay with NFC.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.xiaomi.payment",
+      "name": "Mi Credit",
+      "description": "Payment / loan service.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.huanji",
+      "name": "Mi Mover",
+      "description": "Phone-to-phone data transfer.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.fm",
+      "name": "FM Radio",
+      "description": "FM radio app.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.compass",
+      "name": "Compass",
+      "description": "Compass app.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.weather2",
+      "name": "Weather",
+      "description": "Weather app (also feeds weather widgets).",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.android.email",
+      "name": "Email",
+      "description": "Xiaomi email client.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.notes",
+      "name": "Notes",
+      "description": "Notes app. Back up your notes first.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.screenrecorder",
+      "name": "Screen recorder",
+      "description": "Screen recording app.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.xiaomi.scanner",
+      "name": "Scanner",
+      "description": "QR / document scanner.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.calculator",
+      "name": "Calculator",
+      "description": "Calculator app.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.carlink",
+      "name": "CarWith",
+      "description": "Car connectivity.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.touchassistant",
+      "name": "Quick ball",
+      "description": "Floating quick-ball shortcut.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.cleaner",
+      "name": "Cleaner",
+      "description": "Junk cleaner (HyperOS standalone).",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.newmidrive",
+      "name": "Xiaomi Cloud Drive",
+      "description": "Cloud storage app.",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.xiaomi.smarthome",
+      "name": "Mi Home",
+      "description": "Smart home app (preinstalled).",
+      "category": "XIAOMI_APPS",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.baidu.input_mi",
+      "name": "Baidu IME (Xiaomi)",
+      "description": "Keyboard. Install another keyboard first!",
+      "category": "INPUT",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.sohu.inputmethod.sogou.xiaomi",
+      "name": "Sogou IME (Xiaomi)",
+      "description": "Keyboard. Install another keyboard first!",
+      "category": "INPUT",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.iflytek.inputmethod.miui",
+      "name": "iFlytek IME (Xiaomi)",
+      "description": "Keyboard. Install another keyboard first!",
+      "category": "INPUT",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.xiaomi.gamecenter",
+      "name": "Game Center",
+      "description": "Xiaomi game store.",
+      "category": "GAMING",
+      "safety": "RECOMMENDED"
+    },
+    {
+      "pkg": "com.xiaomi.gamecenter.sdk.service",
+      "name": "Game Center SDK",
+      "description": "Login / payment service for Xiaomi game builds.",
+      "category": "GAMING",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.xiaomi.migameservice",
+      "name": "Game service",
+      "description": "Game turbo helper service.",
+      "category": "GAMING",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.xiaomi.joyose",
+      "name": "Joyose",
+      "description": "Cloud tuning / thermal & game profiles. Removing may affect performance or heat.",
+      "category": "GAMING",
+      "safety": "EXPERT"
+    },
+    {
+      "pkg": "com.xiaomi.market",
+      "name": "GetApps / App Store",
+      "description": "Xiaomi app store. Also updates some system apps on CN ROM.",
+      "category": "XIAOMI_SERVICES",
+      "safety": "EXPERT"
+    },
+    {
+      "pkg": "com.miui.cloudbackup",
+      "name": "Cloud backup",
+      "description": "Xiaomi Cloud backup.",
+      "category": "XIAOMI_SERVICES",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.miui.cloudservice",
+      "name": "Xiaomi Cloud",
+      "description": "Cloud sync, Find Device. Removing disables Find Device.",
+      "category": "XIAOMI_SERVICES",
+      "safety": "EXPERT"
+    },
+    {
+      "pkg": "com.xiaomi.micloud.sdk",
+      "name": "Cloud SDK",
+      "description": "Support library for Xiaomi Cloud.",
+      "category": "XIAOMI_SERVICES",
+      "safety": "EXPERT"
+    },
+    {
+      "pkg": "com.milink.service",
+      "name": "Cast / MiLink",
+      "description": "Screen casting & device interconnect.",
+      "category": "XIAOMI_SERVICES",
+      "safety": "ADVANCED"
+    },
+    {
+      "pkg": "com.xiaomi.mi_connect_service",
+      "name": "Mi Connect",
+      "description": "Xiaomi interconnectivity (share, continuity).",
+      "category": "XIAOMI_SERVICES",
+      "safety": "EXPERT"
+    },
+    {
+      "pkg": "com.miui.securityadd",
+      "name": "Security add-on",
+      "description": "Extra modules of the Security app.",
+      "category": "XIAOMI_SERVICES",
+      "safety": "EXPERT"
+    },
+    {
+      "pkg": "com.miui.audiomonitor",
+      "name": "Audio monitor",
+      "description": "Audio usage monitoring.",
+      "category": "XIAOMI_SERVICES",
+      "safety": "EXPERT"
+    },
+    {
+      "pkg": "com.xiaomi.xmsf",
+      "name": "Xiaomi Service Framework",
+      "description": "Mi Push. On CN ROMs most apps deliver notifications through it.",
+      "category": "XIAOMI_SERVICES",
+      "safety": "UNSAFE"
+    },
+    {
+      "pkg": "com.xiaomi.account",
+      "name": "Xiaomi Account",
+      "description": "Account system. Breaks cloud, themes, store and more.",
+      "category": "XIAOMI_SERVICES",
+      "safety": "UNSAFE"
+    },
+    {
+      "pkg": "com.miui.powerkeeper",
+      "name": "Battery & performance",
+      "description": "Power management. Removal can cause drain or crashes.",
+      "category": "XIAOMI_SERVICES",
+      "safety": "UNSAFE"
+    },
+    {
+      "pkg": "com.miui.guardprovider",
+      "name": "Guard provider",
+      "description": "Security scan provider used by Security app.",
+      "category": "XIAOMI_SERVICES",
+      "safety": "UNSAFE"
+    }
+  ],
+  "protected": [
+    "android",
+    "com.android.systemui",
+    "com.android.settings",
+    "com.android.phone",
+    "com.android.shell",
+    "com.android.providers.settings",
+    "com.android.providers.telephony",
+    "com.android.providers.media",
+    "com.android.providers.contacts",
+    "com.android.providers.downloads",
+    "com.android.permissioncontroller",
+    "com.google.android.permissioncontroller",
+    "com.android.packageinstaller",
+    "com.google.android.packageinstaller",
+    "com.miui.packageinstaller",
+    "com.android.inputdevices",
+    "com.android.location.fused",
+    "com.android.networkstack",
+    "com.google.android.networkstack",
+    "com.android.webview",
+    "com.google.android.webview",
+    "com.android.se",
+    "com.miui.home",
+    "com.miui.system",
+    "com.miui.rom",
+    "com.miui.core",
+    "com.miui.securitycenter",
+    "com.miui.securitycore",
+    "com.lbe.security.miui",
+    "com.xiaomi.misettings",
+    "com.miui.systemui.plugin",
+    "com.xiaomi.finddevice",
+    "moe.shizuku.privileged.api",
+    "io.github.bortokox.xiaomiutilitytool"
+  ]
+}

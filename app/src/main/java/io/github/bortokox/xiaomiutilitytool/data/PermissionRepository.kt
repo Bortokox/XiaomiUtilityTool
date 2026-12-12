@@ -19,6 +19,8 @@ enum class PermGroup(
     /** Shown in the "deny sensitive" preset. */
     val sensitive: Boolean = true,
     val miui: Boolean = false,
+    /** Internet access, handled by the firewall instead of pm/appops. */
+    val firewall: Boolean = false,
 ) {
     LOCATION("Location", listOf(
         "android.permission.ACCESS_FINE_LOCATION",
@@ -77,6 +79,7 @@ enum class PermGroup(
         "android.permission.ACTIVITY_RECOGNITION",
     )),
     NOTIFICATIONS("Notifications", listOf("android.permission.POST_NOTIFICATIONS"), sensitive = false),
+    INTERNET("Internet (firewall)", listOf("android.permission.INTERNET"), sensitive = false, firewall = true),
     CLIPBOARD("Read clipboard", appOp = "READ_CLIPBOARD"),
     BACKGROUND_POPUPS("Pop-ups from background", appOp = "10021", miui = true),
     LOCK_SCREEN("Show on lock screen", appOp = "10020", miui = true),
@@ -90,7 +93,11 @@ enum class PermState { GRANTED, DENIED, DEFAULT }
 /** What to do with a group in a batch change. */
 enum class PermChange { KEEP, ALLOW, DENY }
 
-class PermissionRepository(private val context: Context, private val userId: Int) {
+class PermissionRepository(
+    private val context: Context,
+    private val userId: Int,
+    private val firewall: FirewallRepository,
+) {
 
     private val pm = context.packageManager
     private val pkgRe = Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$")
@@ -114,6 +121,7 @@ class PermissionRepository(private val context: Context, private val userId: Int
             val ignored = (queryOp(g.appOp, "ignore") ?: emptySet()) + (queryOp(g.appOp, "deny") ?: emptySet())
             allowed to ignored
         }
+        val blocked = firewall.blocked
         pkgs.associateWith { pkg ->
             val info = packageInfo(pkg)
             val requested = info?.requestedPermissions.orEmpty()
@@ -124,7 +132,11 @@ class PermissionRepository(private val context: Context, private val userId: Int
 
             buildMap {
                 PermGroup.entries.forEach { g ->
-                    if (g.isAppOp) {
+                    if (g.firewall) {
+                        if ("android.permission.INTERNET" in requested) {
+                            put(g, if (pkg in blocked) PermState.DENIED else PermState.GRANTED)
+                        }
+                    } else if (g.isAppOp) {
                         val (allowed, ignored) = ops.getValue(g)
                         // MIUI op not supported on this ROM: leave it out.
                         if (g.miui && allowed == null) return@forEach
@@ -160,7 +172,9 @@ class PermissionRepository(private val context: Context, private val userId: Int
         return changes.filterValues { it != PermChange.KEEP }.map { (g, change) ->
             val allow = change == PermChange.ALLOW
             val label = "${if (allow) "Allow" else "Deny"} ${g.label}"
-            if (g.isAppOp) {
+            if (g.firewall) {
+                firewall.setBlocked(pkg, block = !allow)
+            } else if (g.isAppOp) {
                 val r = ShizukuShell.exec("cmd appops set --user $userId $pkg ${g.appOp} ${if (allow) "allow" else "ignore"}")
                 val ok = r.ok && !r.output.contains("Error", true) && !r.output.contains("Exception", true)
                 ActionResult(pkg, label, ok, if (ok) "Done" else r.output.ifBlank { "exit ${r.exitCode}" })
