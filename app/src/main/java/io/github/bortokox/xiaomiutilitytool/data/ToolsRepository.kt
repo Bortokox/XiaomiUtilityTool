@@ -21,8 +21,6 @@ data class RoleInfo(val role: String, val label: String, val holder: String?, va
 data class KeyboardInfo(val current: String?, val all: List<Pair<String, String>>) // id -> label
 
 data class TweakState(
-    val privateDnsMode: String,         // off / opportunistic / hostname
-    val privateDnsHost: String,
     val animationScale: Float?,         // null = mixed / unknown
     val densityPhysical: Int?,
     val densityOverride: Int?,
@@ -111,8 +109,6 @@ class ToolsRepository(private val context: Context, private val userId: Int) {
         val display = context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
         val rates = display?.supportedModes?.map { it.refreshRate.roundToInt() }?.distinct()?.sorted().orEmpty()
         TweakState(
-            privateDnsMode = get("global", "private_dns_mode") ?: "off",
-            privateDnsHost = get("global", "private_dns_specifier").orEmpty(),
             animationScale = scales.singleOrNull(),
             densityPhysical = phys,
             densityOverride = over,
@@ -120,24 +116,6 @@ class ToolsRepository(private val context: Context, private val userId: Int) {
             minRefresh = get("system", "min_refresh_rate")?.toFloatOrNull(),
             supportedRefresh = rates,
         )
-    }
-
-    /** host == null: off; "" : automatic; otherwise that hostname. */
-    suspend fun setPrivateDns(host: String?): ActionResult {
-        val cmd = when {
-            host == null -> "settings put global private_dns_mode off"
-            host.isEmpty() -> "settings put global private_dns_mode opportunistic"
-            Regex("^[A-Za-z0-9.-]+$").matches(host) ->
-                "settings put global private_dns_specifier $host && settings put global private_dns_mode hostname"
-            else -> return ActionResult("dns", "Private DNS", false, "Invalid hostname")
-        }
-        val r = ShizukuShell.exec(cmd)
-        val what = when (host) {
-            null -> "off"
-            "" -> "automatic"
-            else -> host
-        }
-        return ActionResult("Private DNS", "Private DNS $what", ok(r.output, r.exitCode), r.output.ifBlank { "Done" })
     }
 
     suspend fun setAnimationScale(scale: Float): ActionResult {
@@ -186,14 +164,6 @@ class ToolsRepository(private val context: Context, private val userId: Int) {
             "com.google.android.gms" to str(R.string.google_gms),
             "com.google.android.gsf" to str(R.string.google_gsf),
             "com.android.vending" to str(R.string.google_vending),
-        )
-
-        val DNS_PRESETS get() = listOf(
-            "dns.adguard-dns.com" to str(R.string.dns_adguard),
-            "family.adguard-dns.com" to "AdGuard Family",
-            "one.one.one.one" to "Cloudflare",
-            "dns.google" to "Google",
-            "dns.quad9.net" to str(R.string.dns_quad9),
         )
 
         val HIDDEN = listOf(

@@ -10,7 +10,7 @@ The app is organised in four sections (bottom bar), each with a short explanatio
 | **Apps** | Debloat (curated bloat list with Quick select presets) · All apps · Removed (restore) |
 | **Control** | Background (whitelist, Autostart, no restrictions, lock in Recents) · Permissions (incl. firewall) · Language (per app) |
 | **Translate** | On-screen translator · notification translator · phrasebook · APK translator |
-| **System** | Global ROM (system language, notifications, network) · Tools (default apps, DNS, display, Google, hidden settings, updates) |
+| **System** | Global ROM (system language, notifications, network) · Ads & privacy (ad killer, Private DNS) · Tools (re-apply after system updates, default apps, display, Google, hidden settings) |
 
 Install APK, backup/restore and help are in the ⋮ menu. Translate works even before Shizuku is connected.
 
@@ -25,7 +25,10 @@ Install APK, backup/restore and help are in the ⋮ menu. Translate works even b
 - **Presets** on the Bloatware tab: **Safe**, **Balanced** or **Aggressive** select the matching apps in one tap.
 - **Freeze**: suspend apps (`pm suspend`) instead of removing them; they stay installed but can't run. Unfreeze from the Removed tab.
 - **Firewall**: block internet access per app (Permissions tab → Internet), no VPN or root. Android clears the rules at reboot; the app re-applies them when you open it.
-- **Tools tab**: default apps (launcher, browser, SMS, phone, keyboard), Private DNS presets (AdGuard ad blocking, Cloudflare, Google, Quad9, custom), animation speed, refresh rate, screen density, Google services status and enable, and shortcuts to hidden Xiaomi / Android settings screens.
+- **Ad killer**: switches off MIUI's system ads and trackers in one tap. Removes the ad / analytics components (MSA, analytics and A/B testing, content feeds and Taplus, Quick Apps, wallpaper carousel, feedback uploaders) and blocks internet for system apps that show downloaded ads (Cleaner; optionally File Manager, Music, Video, Themes). Optionally also switches Private DNS to AdGuard. "Bring back" undoes it. The firewall refuses packages that share a UID with other system packages, so a block can never take core system components offline.
+- **Private DNS presets**: ad blocking (AdGuard, Mullvad Adblock), family, malware blocking (Quad9, Cloudflare Security) and unfiltered (Cloudflare, Google, Mullvad) servers, or any custom hostname (e.g. NextDNS). Every server is tested over DNS-over-TLS (port 853, certificate checked) before it is applied, so a server your network blocks can't leave the phone without internet. "Test speed" measures all of them.
+- **Re-apply after system updates**: the app keeps a snapshot of your changes (removed / disabled apps, background settings, app languages, Private DNS and network settings) for the current system build. HyperOS / MIUI updates often bring removed apps back or reset settings; on the first start after an update a banner lists what was undone and re-applies it in one tap. Optional notification after the first boot on the new build (needs Autostart for this app on MIUI). Backups now include these system settings too.
+- **Tools tab**: default apps (launcher, browser, SMS, phone, keyboard), animation speed, refresh rate, screen density, Google services status and enable, and shortcuts to hidden Xiaomi / Android settings screens.
 - **Online bloat list**: the app downloads [`bloatlist.json`](bloatlist.json) from this repo's `main` branch, so the list can be improved without a new APK (built-in list as fallback). Pull requests welcome.
 - **Update check**: the app tells you when a newer GitHub release is available.
 - **APK installer** (menu, or "Open with" from a file manager): installs `.apk`, split bundles (`.apks`, `.xapk`, zip of APKs, including XAPK OBB data) through Shizuku, skipping MIUI's installer, security scan and timers.
@@ -57,7 +60,8 @@ Install APK, backup/restore and help are in the ⋮ menu. Translate works even b
 | Freeze | `pm suspend` / `pm unsuspend` |
 | Firewall | `cmd connectivity set-chain3-enabled true`, `cmd connectivity set-package-networking-enabled false <pkg>` |
 | Default apps | `cmd role add-role-holder`, `ime set` |
-| Private DNS | `settings put global private_dns_mode` / `private_dns_specifier` |
+| Private DNS | `settings put global private_dns_specifier` / `private_dns_mode` (after a TLS test to port 853) |
+| Update check | compares `Build.FINGERPRINT` with the snapshot's build |
 | Display | `settings put global *_animation_scale`, `wm density`, `settings put system peak_refresh_rate` / `min_refresh_rate` |
 | Install APK | `pm install-create` → `pm install-write` (each split) → `pm install-commit` |
 | No restrictions | `appops RUN_IN_BACKGROUND/RUN_ANY_IN_BACKGROUND allow`, `am set-standby-bucket active`, MIUI PowerKeeper `bgControl=noRestrict` |

@@ -43,12 +43,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import io.github.bortokox.xiaomiutilitytool.data.SystemSettings
+import io.github.bortokox.xiaomiutilitytool.data.UpdateWatch
 import kotlinx.coroutines.withContext
 
 enum class Tab(@StringRes private val titleRes: Int) {
     BLOAT(R.string.tab_bloat), ALL(R.string.tab_all), REMOVED(R.string.tab_removed), POWER(R.string.tab_power),
     LANGUAGE(R.string.tab_language), PERMS(R.string.tab_perms), TOOLS(R.string.tab_tools),
-    TRANSLATE(R.string.tab_translate), GLOBAL(R.string.tab_global),
+    TRANSLATE(R.string.tab_translate), GLOBAL(R.string.tab_global), PRIVACY(R.string.tab_privacy),
     ;
 
     val title: String get() = str(titleRes)
@@ -104,6 +108,12 @@ data class UiState(
     val update: UpdateInfo? = null,
     val bloatListStatus: String? = null,
     val restorePlan: RestorePlan? = null,
+    /** The open [restorePlan] came from a system update: applying it accepts the new build. */
+    val restoreFromUpdate: Boolean = false,
+    /** Changes a system update undid; shown as a banner until reviewed or ignored. */
+    val updatePlan: RestorePlan? = null,
+    val snapshot: Backup? = null,
+    val notifyUpdates: Boolean = true,
     val message: String? = null,
 )
 
@@ -116,12 +126,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val toolsRepo = ToolsRepository(app, repo.userId)
     private val onlineList = OnlineBloatList(app)
     private val installer = ApkInstaller(app, repo.userId)
+    private val watch = UpdateWatch(app)
+    private val snapshotLock = Mutex()
 
     private val _ui = MutableStateFlow(UiState())
     val ui: StateFlow<UiState> = _ui
     val shizuku: StateFlow<ShizukuState> = ShizukuShell.state
 
     init {
+        _ui.update { it.copy(snapshot = watch.snapshot(), notifyUpdates = watch.notify) }
         onlineList.loadCached()?.let { n -> _ui.update { it.copy(bloatListStatus = str(R.string.list_cached, n)) } }
         refreshBloatList(silent = true)
         checkUpdate(silent = true)
@@ -199,7 +212,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setRole(role: String, pkg: String) = tool { toolsRepo.setRole(role, pkg) }
     fun setKeyboard(id: String) = tool { toolsRepo.setKeyboard(id) }
-    fun setPrivateDns(host: String?) = tool { toolsRepo.setPrivateDns(host) }
     fun setAnimationScale(v: Float) = tool { toolsRepo.setAnimationScale(v) }
     fun setDensity(dpi: Int?) = tool { toolsRepo.setDensity(dpi) }
     fun setRefreshRate(hz: Int?) = tool { toolsRepo.setRefreshRate(hz) }
@@ -236,8 +248,104 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (_ui.value.tab == Tab.POWER) loadPower()
                 if (_ui.value.tab == Tab.LANGUAGE) loadLanguages()
                 if (_ui.value.tab == Tab.PERMS) loadPerms()
+                watchUpdates()
             }
             .onFailure { t -> _ui.update { it.copy(loading = false, error = t.message ?: t.toString()) } }
+    }
+
+    // ---------------- Re-apply after system update ----------------
+
+    /**
+     * Keeps the snapshot of the user's changes current, or, on the first start after a system
+     * update, works out what the update undid.
+     */
+    private fun watchUpdates() = viewModelScope.launch {
+        if (!snapshotLock.tryLock()) return@launch
+        try {
+            val snap = watch.snapshot()
+            when {
+                _ui.value.updatePlan != null -> {}
+                snap == null -> saveSnapshot(full = true)
+                watch.updated() -> {
+                    val plan = planFrom(snap)
+                    if (plan.isEmpty) {
+                        saveSnapshot(full = false)
+                    } else {
+                        _ui.update { it.copy(updatePlan = plan) }
+                    }
+                }
+                else -> saveSnapshot(full = false)
+            }
+        } catch (t: Throwable) {
+            android.util.Log.w("UpdateWatch", "snapshot failed", t)
+        } finally {
+            snapshotLock.unlock()
+        }
+    }
+
+    /** What restoring [snap] would change now. Only reads the packages it mentions. */
+    private suspend fun planFrom(snap: Backup): RestorePlan {
+        val installed = _ui.value.apps.filter { it.status != AppStatus.REMOVED }.map { it.pkg }.toSet()
+        val power = powerRepo.load(snap.power.keys.filter { it in installed })
+        val langs = if (langRepo.supported) langRepo.load(snap.languages.keys.filter { it in installed }) else emptyMap()
+        return RestorePlan.build(snap, _ui.value.apps, power, langs, SystemSettings.read())
+    }
+
+    /**
+     * Saves the current state as the snapshot of this build. Background settings are cheap to
+     * read and always reloaded; app languages are slow (one command per app), so unless [full]
+     * the previous snapshot is updated with the languages loaded on the Language tab.
+     */
+    private suspend fun saveSnapshot(full: Boolean) {
+        val s = _ui.value
+        if (s.apps.isEmpty()) return
+        val installed = s.apps.filter { it.status != AppStatus.REMOVED }.map { it.pkg }
+        val power = powerRepo.load(installed)
+        val old = watch.snapshot()
+        val langs = if (full || old == null) {
+            if (langRepo.supported) langRepo.load(installed) else emptyMap()
+        } else {
+            (old.languages + s.appLocales.mapValues { it.value.substringBefore(',') }).filterValues { it.isNotBlank() }
+        }
+        val b = Backup.create(s.apps, power, langs, SystemSettings.read())
+        withContext(Dispatchers.IO) { watch.save(b) }
+        _ui.update { it.copy(snapshot = b) }
+    }
+
+    fun reviewUpdate() = _ui.update { it.copy(restorePlan = it.updatePlan, restoreFromUpdate = true) }
+
+    /** Keeps the phone as the update left it: the current state becomes the new snapshot. */
+    fun ignoreUpdate() = viewModelScope.launch {
+        _ui.update { it.copy(updatePlan = null, restorePlan = null, restoreFromUpdate = false) }
+        snapshotLock.withLock { saveSnapshot(full = true) }
+    }
+
+    /** Compares the phone with the snapshot right now (also without a system update). */
+    fun checkSnapshot() = viewModelScope.launch {
+        val snap = watch.snapshot() ?: run {
+            _ui.update { it.copy(message = str(R.string.upd_no_snapshot)) }
+            return@launch
+        }
+        _ui.update { it.copy(running = true) }
+        val plan = runCatching { planFrom(snap) }.getOrElse { t ->
+            _ui.update { it.copy(running = false, message = t.message ?: t.toString()) }
+            return@launch
+        }
+        _ui.update {
+            if (plan.isEmpty) it.copy(running = false, message = str(R.string.upd_all_good))
+            else it.copy(running = false, restorePlan = plan, restoreFromUpdate = watch.updated())
+        }
+    }
+
+    fun setNotifyUpdates(on: Boolean) {
+        watch.notify = on
+        _ui.update { it.copy(notifyUpdates = on) }
+    }
+
+    /** MIUI blocks boot broadcasts for apps without Autostart; the update reminder needs one. */
+    fun allowOwnAutostart() = viewModelScope.launch {
+        val r = powerRepo.apply(getApplication<Application>().packageName, PowerOption.AUTOSTART, true)
+        _ui.update { it.copy(lastResults = listOf(r)) }
     }
 
     fun setTab(t: Tab) {
@@ -383,7 +491,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun dismissResults() = _ui.update { it.copy(lastResults = null) }
     fun dismissMessage() = _ui.update { it.copy(message = null) }
-    fun dismissRestore() = _ui.update { it.copy(restorePlan = null) }
+    fun dismissRestore() = _ui.update { it.copy(restorePlan = null, restoreFromUpdate = false) }
 
     // ---------------- Backup & restore ----------------
 
@@ -402,7 +510,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun writeBackup(uri: Uri) = viewModelScope.launch {
         _ui.update { it.copy(running = true) }
         val msg = runCatching {
-            val backup = Backup.create(_ui.value.apps, loadAllPower(), loadBackupLanguages())
+            val backup = Backup.create(_ui.value.apps, loadAllPower(), loadBackupLanguages(), SystemSettings.read())
             withContext(Dispatchers.IO) {
                 getApplication<Application>().contentResolver.openOutputStream(uri)!!.use {
                     it.write(backup.toJson().toByteArray())
@@ -422,7 +530,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             val backup = Backup.parse(text)
-            RestorePlan.build(backup, _ui.value.apps, loadAllPower(), loadBackupLanguages())
+            RestorePlan.build(backup, _ui.value.apps, loadAllPower(), loadBackupLanguages(), SystemSettings.read())
         }.onSuccess { plan ->
             _ui.update {
                 if (plan.isEmpty) it.copy(running = false, message = if (plan.skipped > 0) str(R.string.restore_nothing_skipped, plan.skipped)
@@ -434,21 +542,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun runRestore(plan: RestorePlan, remove: Boolean, disable: Boolean, power: Boolean, languages: Boolean) = viewModelScope.launch {
+    fun runRestore(
+        plan: RestorePlan, remove: Boolean, disable: Boolean, power: Boolean, languages: Boolean, settings: Boolean,
+    ) = viewModelScope.launch {
+        val fromUpdate = _ui.value.restoreFromUpdate
         val steps = mutableListOf<suspend () -> ActionResult>()
+        if (settings) plan.settings.forEach { (k, v) -> steps += { SystemSettings.write(k, v) } }
         if (remove) plan.toRemove.forEach { a -> steps += { repo.apply(a, Action.REMOVE) } }
         if (disable) plan.toDisable.forEach { a -> steps += { repo.apply(a, Action.DISABLE) } }
         if (languages) plan.languages.forEach { (a, tag) -> steps += { langRepo.set(a.pkg, tag) } }
         if (power) plan.power.forEach { (a, opts) ->
             opts.sortedBy { it.ordinal }.forEach { o -> steps += { powerRepo.apply(a.pkg, o, true) } }
         }
-        _ui.update { it.copy(restorePlan = null, running = true, progress = 0 to steps.size) }
+        _ui.update {
+            it.copy(
+                restorePlan = null, restoreFromUpdate = false, running = true, progress = 0 to steps.size,
+                updatePlan = if (fromUpdate) null else it.updatePlan,
+            )
+        }
         val results = mutableListOf<ActionResult>()
         steps.forEach { step ->
             results += step()
             _ui.update { it.copy(progress = results.size to steps.size) }
         }
         _ui.update { it.copy(running = false, progress = null, lastResults = results) }
+        if (fromUpdate) {
+            // The new build is now the baseline; reload() saves the snapshot for it.
+            snapshotLock.withLock { watch.snapshot()?.let { b -> withContext(Dispatchers.IO) { watch.save(b) } } }
+        }
         reload()
     }
 
@@ -461,7 +582,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         a.bloat.safety in s.safetyFilter
                     Tab.ALL -> a.status != AppStatus.REMOVED && (!s.showSystemOnly || a.isSystem)
                     Tab.REMOVED -> a.status != AppStatus.INSTALLED || a.suspended
-                    Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL -> false
+                    Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL, Tab.PRIVACY -> false
                     Tab.POWER, Tab.LANGUAGE, Tab.PERMS -> a.status != AppStatus.REMOVED && (s.powerIncludeSystem || !a.isSystem)
                 }
             }

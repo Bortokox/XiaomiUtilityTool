@@ -90,6 +90,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -225,6 +226,9 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                 ShizukuSetup(shizuku, ctx) { showHelp = true }
             } else {
                 Column(Modifier.fillMaxSize()) {
+                    ui.updatePlan?.let { plan ->
+                        if (shizuku == ShizukuState.READY) UpdateBanner(plan.size, !ui.running, vm::reviewUpdate, vm::ignoreUpdate)
+                    }
                     if (section.tabs.size > 1) {
                         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
                             section.tabs.forEachIndexed { i, t ->
@@ -255,7 +259,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (ui.tab != Tab.TOOLS && ui.tab != Tab.TRANSLATE && ui.tab != Tab.GLOBAL) Filters(ui, vm, visible)
+                    if (ui.tab !in setOf(Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL, Tab.PRIVACY)) Filters(ui, vm, visible)
                     if (ui.running && ui.progress != null && ui.progress!!.second > 0) {
                         val (done, total) = ui.progress!!
                         LinearProgressIndicator(
@@ -269,6 +273,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                         ui.tab == Tab.TOOLS -> ToolsScreen(ui, vm)
                         ui.tab == Tab.TRANSLATE -> TranslateScreen(ui, vm, shizuku)
                         ui.tab == Tab.GLOBAL -> GlobalScreen(ui)
+                        ui.tab == Tab.PRIVACY -> PrivacyScreen(ui, vm)
                         ui.loading && ui.apps.isEmpty() -> Centered { CircularProgressIndicator() }
                         ui.error != null -> Centered {
                             Text(stringResource(R.string.error_fmt, ui.error ?: ""), color = MaterialTheme.colorScheme.error)
@@ -410,7 +415,8 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
     ui.restorePlan?.let { plan ->
         RestoreDialog(
             plan = plan,
-            onRestore = { r, d, p, l -> vm.runRestore(plan, r, d, p, l) },
+            fromUpdate = ui.restoreFromUpdate,
+            onRestore = { r, d, p, l, st -> vm.runRestore(plan, r, d, p, l, st) },
             onDismiss = vm::dismissRestore,
         )
     }
@@ -765,7 +771,7 @@ enum class Section(@StringRes val labelRes: Int, val icon: ImageVector, val tabs
     APPS(R.string.sec_apps, Icons.Default.Apps, listOf(Tab.BLOAT, Tab.ALL, Tab.REMOVED)),
     CONTROL(R.string.sec_control, Icons.Default.Tune, listOf(Tab.POWER, Tab.PERMS, Tab.LANGUAGE)),
     TRANSLATE(R.string.sec_translate, Icons.Default.Translate, listOf(Tab.TRANSLATE), needsShizuku = false),
-    SYSTEM(R.string.sec_system, Icons.Default.PhoneAndroid, listOf(Tab.GLOBAL, Tab.TOOLS)),
+    SYSTEM(R.string.sec_system, Icons.Default.PhoneAndroid, listOf(Tab.GLOBAL, Tab.PRIVACY, Tab.TOOLS)),
     ;
 
     companion object {
@@ -785,5 +791,34 @@ private fun tabHint(t: Tab): String = stringResource(
         Tab.TRANSLATE -> R.string.hint_translate
         Tab.GLOBAL -> R.string.hint_global
         Tab.TOOLS -> R.string.hint_tools
+        Tab.PRIVACY -> R.string.hint_privacy
     }
 )
+
+/** Shown after a system update undid some of the user's changes. */
+@Composable
+private fun UpdateBanner(changes: Int, enabled: Boolean, onReview: () -> Unit, onIgnore: () -> Unit) {
+    androidx.compose.material3.Card(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        colors = androidx.compose.material3.CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.SystemUpdate, null)
+                Spacer(Modifier.size(8.dp))
+                Text(stringResource(R.string.upd_banner_title), style = MaterialTheme.typography.titleSmall)
+            }
+            Text(
+                stringResource(R.string.upd_banner_text, changes),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                androidx.compose.material3.TextButton(onClick = onIgnore, enabled = enabled) { Text(stringResource(R.string.upd_ignore)) }
+                androidx.compose.material3.Button(onClick = onReview, enabled = enabled) { Text(stringResource(R.string.upd_review)) }
+            }
+        }
+    }
+}

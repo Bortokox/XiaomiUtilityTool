@@ -34,18 +34,28 @@ import io.github.bortokox.xiaomiutilitytool.data.Language
 import io.github.bortokox.xiaomiutilitytool.data.RestorePlan
 
 @Composable
-fun RestoreDialog(plan: RestorePlan, onRestore: (Boolean, Boolean, Boolean, Boolean) -> Unit, onDismiss: () -> Unit) {
+fun RestoreDialog(
+    plan: RestorePlan,
+    fromUpdate: Boolean,
+    onRestore: (Boolean, Boolean, Boolean, Boolean, Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
     var remove by remember { mutableStateOf(plan.toRemove.isNotEmpty()) }
     var disable by remember { mutableStateOf(plan.toDisable.isNotEmpty()) }
     var power by remember { mutableStateOf(plan.power.isNotEmpty()) }
     var langs by remember { mutableStateOf(plan.languages.isNotEmpty()) }
+    var settings by remember { mutableStateOf(plan.settings.isNotEmpty()) }
     val b = plan.backup
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(str(R.string.restore_title)) },
+        title = { Text(str(if (fromUpdate) R.string.upd_dialog_title else R.string.restore_title)) },
         text = {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
+                if (fromUpdate) {
+                    Text(str(R.string.upd_dialog_intro), style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.size(4.dp))
+                }
                 Text(
                     str(R.string.backup_from, b.device.ifBlank { str(R.string.unknown_device) }, b.created.replace('T', ' ')) +
                         (if (b.rom.isNotBlank()) "\n${b.rom}" else ""),
@@ -75,6 +85,10 @@ fun RestoreDialog(plan: RestorePlan, onRestore: (Boolean, Boolean, Boolean, Bool
                     str(R.string.backup_langs, plan.languages.size), langs, plan.languages.isNotEmpty(),
                     plan.languages.map { (a, t) -> "${a.label}: ${Language.describe(t)}" },
                 ) { langs = it }
+                Section(
+                    str(R.string.backup_settings, plan.settings.size), settings, plan.settings.isNotEmpty(),
+                    plan.settings.map { (k, v) -> "$k = $v" },
+                ) { settings = it }
                 Text(
                     str(R.string.backup_note),
                     style = MaterialTheme.typography.labelSmall,
@@ -83,8 +97,11 @@ fun RestoreDialog(plan: RestorePlan, onRestore: (Boolean, Boolean, Boolean, Bool
             }
         },
         confirmButton = {
-            Button(onClick = { onRestore(remove, disable, power, langs) }, enabled = remove || disable || power || langs) {
-                Text(Action.RESTORE.verb)
+            Button(
+                onClick = { onRestore(remove, disable, power, langs, settings) },
+                enabled = remove || disable || power || langs || settings,
+            ) {
+                Text(if (fromUpdate) str(R.string.upd_reapply) else Action.RESTORE.verb)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },

@@ -63,26 +63,7 @@ fun GlobalScreen(ui: UiState) {
         Spacer(Modifier.size(24.dp))
     }
 
-    s.results?.let { results ->
-        AlertDialog(
-            onDismissRequest = vm::dismissResults,
-            confirmButton = { TextButton(onClick = vm::dismissResults) { Text(str(R.string.ok)) } },
-            title = { Text(str(R.string.results_summary, results.count { it.ok }, results.size)) },
-            text = {
-                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-                    results.forEach { r ->
-                        Text(
-                            (if (r.ok) "✓ " else "✗ ") + r.action,
-                            fontWeight = FontWeight.Medium,
-                            color = if (r.ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
-                        )
-                        if (!r.ok || results.size == 1) Text(r.message, style = MaterialTheme.typography.bodySmall)
-                        Spacer(Modifier.size(4.dp))
-                    }
-                }
-            },
-        )
-    }
+    s.results?.let { ResultsListDialog(it, vm::dismissResults) }
 }
 
 private fun displayName(tag: String): String {

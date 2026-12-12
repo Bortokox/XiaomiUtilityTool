@@ -56,8 +56,8 @@ fun ToolsScreen(ui: UiState, vm: MainViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
         if (t.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         AboutCard(ui, vm)
+        UpdateWatchCard(ui, vm)
         DefaultAppsCard(ui, vm)
-        PrivateDnsCard(ui, vm)
         DisplayCard(ui, vm)
         GoogleCard(ui, vm)
         HiddenSettingsCard(vm)
@@ -135,50 +135,6 @@ internal fun Picker(title: String, current: String, choices: List<AppChoice>, on
                 choices.forEach { c ->
                     DropdownMenuItem(text = { Text(c.label) }, onClick = { open = false; onPick(c) })
                 }
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------- Private DNS
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PrivateDnsCard(ui: UiState, vm: MainViewModel) {
-    val tw = ui.tools.tweaks
-    var custom by remember { mutableStateOf(false) }
-    var host by remember { mutableStateOf("") }
-    Section(
-        str(R.string.tools_dns),
-        str(R.string.tools_dns_desc),
-    ) {
-        val current = when (tw?.privateDnsMode) {
-            "hostname" -> tw.privateDnsHost
-            "opportunistic" -> str(R.string.dns_automatic)
-            "off" -> str(R.string.off)
-            else -> "…"
-        }
-        Text(str(R.string.current_fmt, current), style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.size(6.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(selected = tw?.privateDnsMode == "off", onClick = { vm.setPrivateDns(null) }, label = { Text(str(R.string.off)) })
-            FilterChip(selected = tw?.privateDnsMode == "opportunistic", onClick = { vm.setPrivateDns("") }, label = { Text(str(R.string.dns_automatic)) })
-            ToolsRepository.DNS_PRESETS.forEach { (h, name) ->
-                FilterChip(
-                    selected = tw?.privateDnsMode == "hostname" && tw.privateDnsHost == h,
-                    onClick = { vm.setPrivateDns(h) },
-                    label = { Text(name.substringBefore(" (")) },
-                )
-            }
-            FilterChip(selected = custom, onClick = { custom = !custom }, label = { Text(str(R.string.custom)) })
-        }
-        if (custom) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = host, onValueChange = { host = it.trim() }, singleLine = true,
-                    placeholder = { Text("dns.example.com") }, modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = { vm.setPrivateDns(host) }, enabled = host.isNotBlank()) { Text(str(R.string.set)) }
             }
         }
     }
