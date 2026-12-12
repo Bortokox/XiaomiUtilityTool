@@ -5,3 +5,6 @@ local.properties
 *.iml
 .kotlin/
 *.apk
+
+# Test fixture (tiny APK with Chinese strings)
+!app/src/test/resources/*.apk
