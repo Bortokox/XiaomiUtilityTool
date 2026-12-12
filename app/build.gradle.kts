@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.bortokox.xiaomiutilitytool"
         minSdk = 26
         targetSdk = 34
-        versionCode = 14
-        versionName = "2.2"
+        versionCode = 15
+        versionName = "2.3"
         // Xiaomi phones are ARM; ML Kit's translator library is ~15 MB per ABI.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }

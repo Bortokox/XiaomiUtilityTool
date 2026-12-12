@@ -1,5 +1,25 @@
 package io.github.bortokox.xiaomiutilitytool.ui
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material.icons.filled.SelectAll
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import io.github.bortokox.xiaomiutilitytool.util.str
 import io.github.bortokox.xiaomiutilitytool.R
 import android.content.ClipData
@@ -112,6 +132,9 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
     ) { uri -> if (uri != null) vm.readBackup(uri) }
 
     val visible = remember(ui) { vm.visible(ui) }
+    val section = Section.of(ui.tab)
+    val lastTab = remember { mutableStateMapOf<Section, Tab>() }
+    LaunchedEffect(ui.tab) { lastTab[section] = ui.tab }
 
     Scaffold(
         topBar = {
@@ -119,12 +142,11 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                 title = {
                     Column {
                         Text(stringResource(R.string.app_name))
-                        if (shizuku == ShizukuState.READY) {
-                            Text(
-                                stringResource(R.string.main_status, ShizukuShell.backend(), ShizukuShell.backendName, vm.repo.userId),
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                        }
+                        Text(
+                            stringResource(if (shizuku == ShizukuState.READY) R.string.shizuku_connected else R.string.shizuku_not_connected),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (shizuku == ShizukuState.READY) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
+                        )
                     }
                 },
                 actions = {
@@ -169,7 +191,18 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
             )
         },
         bottomBar = {
-            if (ui.selected.isNotEmpty() && shizuku == ShizukuState.READY) {
+            if (ui.selected.isEmpty() || shizuku != ShizukuState.READY) {
+                NavigationBar {
+                    Section.entries.forEach { sec ->
+                        NavigationBarItem(
+                            selected = section == sec,
+                            onClick = { vm.setTab(lastTab[sec] ?: sec.tabs.first()) },
+                            icon = { Icon(sec.icon, null) },
+                            label = { Text(stringResource(sec.labelRes), maxLines = 1) },
+                        )
+                    }
+                }
+            } else {
                 SelectionBar(
                     count = ui.selected.size,
                     tab = ui.tab,
@@ -188,24 +221,40 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
         },
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
-            if (shizuku != ShizukuState.READY) {
+            if (shizuku != ShizukuState.READY && section.needsShizuku) {
                 ShizukuSetup(shizuku, ctx) { showHelp = true }
             } else {
                 Column(Modifier.fillMaxSize()) {
-                    ScrollableTabRow(selectedTabIndex = ui.tab.ordinal, edgePadding = 8.dp) {
-                        Tab.entries.forEach { t ->
-                            val count = when (t) {
-                                Tab.REMOVED -> ui.apps.count { it.status != AppStatus.INSTALLED || it.suspended }
-                                Tab.BLOAT -> ui.apps.count { it.bloat != null && it.status == AppStatus.INSTALLED }
-                                Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS, Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL -> null
+                    if (section.tabs.size > 1) {
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+                            section.tabs.forEachIndexed { i, t ->
+                                val count = when (t) {
+                                    Tab.REMOVED -> ui.apps.count { it.status != AppStatus.INSTALLED || it.suspended }
+                                    Tab.BLOAT -> ui.apps.count { it.bloat != null && it.status == AppStatus.INSTALLED }
+                                    else -> null
+                                }
+                                SegmentedButton(
+                                    selected = ui.tab == t,
+                                    onClick = { vm.setTab(t) },
+                                    shape = SegmentedButtonDefaults.itemShape(i, section.tabs.size),
+                                    icon = {},
+                                ) {
+                                    Text(
+                                        if (count != null && count > 0) stringResource(R.string.tab_count, t.title, count) else t.title,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                }
                             }
-                            Tab(
-                                selected = ui.tab == t,
-                                onClick = { vm.setTab(t) },
-                                text = { Text(if (count != null) stringResource(R.string.tab_count, t.title, count) else t.title) },
-                            )
                         }
                     }
+                    Text(
+                        tabHint(ui.tab),
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     if (ui.tab != Tab.TOOLS && ui.tab != Tab.TRANSLATE && ui.tab != Tab.GLOBAL) Filters(ui, vm, visible)
                     if (ui.running && ui.progress != null && ui.progress!!.second > 0) {
                         val (done, total) = ui.progress!!
@@ -225,14 +274,22 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                             Text(stringResource(R.string.error_fmt, ui.error ?: ""), color = MaterialTheme.colorScheme.error)
                         }
                         visible.isEmpty() -> Centered {
-                            Text(
-                                when (ui.tab) {
-                                    Tab.BLOAT -> stringResource(R.string.empty_bloat)
-                                    Tab.REMOVED -> stringResource(R.string.empty_removed)
-                                    Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS, Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL -> stringResource(R.string.empty_match)
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(
+                                    if (ui.tab == Tab.BLOAT) Icons.Default.CheckCircle else Icons.Default.SearchOff, null,
+                                    Modifier.size(48.dp), tint = MaterialTheme.colorScheme.outline,
+                                )
+                                Spacer(Modifier.size(8.dp))
+                                Text(
+                                    when (ui.tab) {
+                                        Tab.BLOAT -> stringResource(R.string.empty_bloat)
+                                        Tab.REMOVED -> stringResource(R.string.empty_removed)
+                                        else -> stringResource(R.string.empty_match)
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
                         }
                         ui.tab == Tab.LANGUAGE && !vm.langRepo.supported -> Centered {
                             Text(stringResource(R.string.lang_unsupported))
@@ -396,17 +453,21 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
 
 @Composable
 private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
-    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+    var presetMenu by remember { mutableStateOf(false) }
+    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
         OutlinedTextField(
             value = ui.query,
             onValueChange = vm::setQuery,
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             leadingIcon = { Icon(Icons.Default.Search, null) },
+            trailingIcon = {
+                if (ui.query.isNotEmpty()) IconButton(onClick = { vm.setQuery("") }) { Icon(Icons.Default.Close, stringResource(R.string.clear)) }
+            },
             placeholder = { Text(stringResource(R.string.search_hint)) },
         )
         Row(
-            Modifier.fillMaxWidth().padding(top = 6.dp),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -428,24 +489,39 @@ private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
                     onClick = vm::togglePowerSystem,
                     label = { Text(stringResource(R.string.filter_include_system)) },
                 )
-                Tab.REMOVED, Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL -> {}
+                else -> {}
             }
         }
-        if (ui.tab == Tab.BLOAT) {
-            Row(
-                Modifier.fillMaxWidth().padding(top = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.preset_label), style = MaterialTheme.typography.labelMedium)
-                Preset.entries.forEach { p ->
-                    AssistChip(onClick = { vm.applyPreset(p) }, label = { Text(p.label) })
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (ui.tab == Tab.BLOAT) {
+                Box {
+                    TextButton(onClick = { presetMenu = true }) {
+                        Icon(Icons.Default.AutoAwesome, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.quick_select))
+                    }
+                    DropdownMenu(expanded = presetMenu, onDismissRequest = { presetMenu = false }) {
+                        Preset.entries.forEach { p ->
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(p.label)
+                                        Text(p.help, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                },
+                                onClick = { presetMenu = false; vm.applyPreset(p) },
+                            )
+                        }
+                    }
                 }
             }
-        }
-        if (visible.isNotEmpty()) {
-            TextButton(onClick = { vm.selectAll(visible) }, contentPadding = ButtonDefaults.TextButtonContentPadding) {
-                Text(stringResource(R.string.select_all_shown, if (ui.tab in setOf(Tab.POWER, Tab.LANGUAGE, Tab.PERMS)) visible.size else visible.count { !it.isProtected }))
+            Spacer(Modifier.weight(1f))
+            if (visible.isNotEmpty()) {
+                TextButton(onClick = { vm.selectAll(visible) }) {
+                    Icon(Icons.Default.SelectAll, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.select_all_shown, if (ui.tab in setOf(Tab.POWER, Tab.LANGUAGE, Tab.PERMS)) visible.size else visible.count { !it.isProtected }))
+                }
             }
         }
     }
@@ -682,3 +758,32 @@ private fun openShizuku(ctx: Context) {
     val intent = launch ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/RikkaApps/Shizuku/releases"))
     ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
+
+
+/** Bottom navigation: similar actions grouped together. */
+enum class Section(@StringRes val labelRes: Int, val icon: ImageVector, val tabs: List<Tab>, val needsShizuku: Boolean = true) {
+    APPS(R.string.sec_apps, Icons.Default.Apps, listOf(Tab.BLOAT, Tab.ALL, Tab.REMOVED)),
+    CONTROL(R.string.sec_control, Icons.Default.Tune, listOf(Tab.POWER, Tab.PERMS, Tab.LANGUAGE)),
+    TRANSLATE(R.string.sec_translate, Icons.Default.Translate, listOf(Tab.TRANSLATE), needsShizuku = false),
+    SYSTEM(R.string.sec_system, Icons.Default.PhoneAndroid, listOf(Tab.GLOBAL, Tab.TOOLS)),
+    ;
+
+    companion object {
+        fun of(t: Tab) = entries.first { t in it.tabs }
+    }
+}
+
+@Composable
+private fun tabHint(t: Tab): String = stringResource(
+    when (t) {
+        Tab.BLOAT -> R.string.hint_bloat
+        Tab.ALL -> R.string.hint_all
+        Tab.REMOVED -> R.string.hint_removed
+        Tab.POWER -> R.string.hint_power
+        Tab.PERMS -> R.string.hint_perms
+        Tab.LANGUAGE -> R.string.hint_language
+        Tab.TRANSLATE -> R.string.hint_translate
+        Tab.GLOBAL -> R.string.hint_global
+        Tab.TOOLS -> R.string.hint_tools
+    }
+)

@@ -3,6 +3,17 @@
 An Android app that uses **Shizuku** to debloat **Chinese (CN) MIUI / HyperOS** ROMs on Xiaomi, Redmi and POCO phones. You don't need root or a PC.
 
 ## Features
+The app is organised in four sections (bottom bar), each with a short explanation at the top:
+
+| Section | Contains |
+|---|---|
+| **Apps** | Debloat (curated bloat list with Quick select presets) · All apps · Removed (restore) |
+| **Control** | Background (whitelist, Autostart, no restrictions, lock in Recents) · Permissions (incl. firewall) · Language (per app) |
+| **Translate** | On-screen translator · notification translator · phrasebook · APK translator |
+| **System** | Global ROM (system language, notifications, network) · Tools (default apps, DNS, display, Google, hidden settings, updates) |
+
+Install APK, backup/restore and help are in the ⋮ menu. Translate works even before Shizuku is connected.
+
 - **Bloatware tab**: a curated list of about 100 CN-ROM packages (ads and analytics, preinstalled Taobao/Douyin/Baidu…, Xiaomi apps, Chinese keyboards, gaming services). Each one is rated **Recommended / Advanced / Expert / Unsafe**. The tab only lists packages that are actually installed.
 - **All apps tab**: remove or disable any other app, with a search box.
 - **Removed tab**: restore anything you removed or disabled.
