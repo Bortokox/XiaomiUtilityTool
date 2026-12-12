@@ -48,7 +48,7 @@ import kotlinx.coroutines.withContext
 enum class Tab(@StringRes private val titleRes: Int) {
     BLOAT(R.string.tab_bloat), ALL(R.string.tab_all), REMOVED(R.string.tab_removed), POWER(R.string.tab_power),
     LANGUAGE(R.string.tab_language), PERMS(R.string.tab_perms), TOOLS(R.string.tab_tools),
-    TRANSLATE(R.string.tab_translate),
+    TRANSLATE(R.string.tab_translate), GLOBAL(R.string.tab_global),
     ;
 
     val title: String get() = str(titleRes)
@@ -461,7 +461,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         a.bloat.safety in s.safetyFilter
                     Tab.ALL -> a.status != AppStatus.REMOVED && (!s.showSystemOnly || a.isSystem)
                     Tab.REMOVED -> a.status != AppStatus.INSTALLED || a.suspended
-                    Tab.TOOLS, Tab.TRANSLATE -> false
+                    Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL -> false
                     Tab.POWER, Tab.LANGUAGE, Tab.PERMS -> a.status != AppStatus.REMOVED && (s.powerIncludeSystem || !a.isSystem)
                 }
             }

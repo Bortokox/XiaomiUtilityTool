@@ -197,7 +197,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                             val count = when (t) {
                                 Tab.REMOVED -> ui.apps.count { it.status != AppStatus.INSTALLED || it.suspended }
                                 Tab.BLOAT -> ui.apps.count { it.bloat != null && it.status == AppStatus.INSTALLED }
-                                Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS, Tab.TOOLS, Tab.TRANSLATE -> null
+                                Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS, Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL -> null
                             }
                             Tab(
                                 selected = ui.tab == t,
@@ -206,7 +206,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                             )
                         }
                     }
-                    if (ui.tab != Tab.TOOLS && ui.tab != Tab.TRANSLATE) Filters(ui, vm, visible)
+                    if (ui.tab != Tab.TOOLS && ui.tab != Tab.TRANSLATE && ui.tab != Tab.GLOBAL) Filters(ui, vm, visible)
                     if (ui.running && ui.progress != null && ui.progress!!.second > 0) {
                         val (done, total) = ui.progress!!
                         LinearProgressIndicator(
@@ -219,6 +219,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     when {
                         ui.tab == Tab.TOOLS -> ToolsScreen(ui, vm)
                         ui.tab == Tab.TRANSLATE -> TranslateScreen(ui, vm, shizuku)
+                        ui.tab == Tab.GLOBAL -> GlobalScreen(ui)
                         ui.loading && ui.apps.isEmpty() -> Centered { CircularProgressIndicator() }
                         ui.error != null -> Centered {
                             Text(stringResource(R.string.error_fmt, ui.error ?: ""), color = MaterialTheme.colorScheme.error)
@@ -228,7 +229,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                                 when (ui.tab) {
                                     Tab.BLOAT -> stringResource(R.string.empty_bloat)
                                     Tab.REMOVED -> stringResource(R.string.empty_removed)
-                                    Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS, Tab.TOOLS, Tab.TRANSLATE -> stringResource(R.string.empty_match)
+                                    Tab.ALL, Tab.POWER, Tab.LANGUAGE, Tab.PERMS, Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL -> stringResource(R.string.empty_match)
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                             )
@@ -427,7 +428,7 @@ private fun Filters(ui: UiState, vm: MainViewModel, visible: List<AppItem>) {
                     onClick = vm::togglePowerSystem,
                     label = { Text(stringResource(R.string.filter_include_system)) },
                 )
-                Tab.REMOVED, Tab.TOOLS, Tab.TRANSLATE -> {}
+                Tab.REMOVED, Tab.TOOLS, Tab.TRANSLATE, Tab.GLOBAL -> {}
             }
         }
         if (ui.tab == Tab.BLOAT) {

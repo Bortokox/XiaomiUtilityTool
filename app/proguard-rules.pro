@@ -12,3 +12,6 @@
 -keepattributes RuntimeVisibleAnnotations,AnnotationDefault
 -keep class com.android.apksig.** { *; }
 -dontwarn com.android.apksig.**
+
+# Started with app_process through Shizuku to change the system language.
+-keep class io.github.bortokox.xiaomiutilitytool.shell.SystemLocaleTool { public static void main(java.lang.String[]); }
