@@ -26,7 +26,7 @@ object UpdateChecker {
                 else -> error("GitHub returned HTTP ${conn.responseCode}")
             }
             val o = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-            val tag = o.getString("tag_name").removePrefix("v")
+            val tag = o.getString("tag_name").trim().removePrefix("v").removePrefix("V")
             if (compare(tag, currentVersion) <= 0) return@withContext null
             val assets = o.optJSONArray("assets")
             val apk = assets?.let { a ->

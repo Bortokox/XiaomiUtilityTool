@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main, develop]
-    tags: ["v*"]
+    tags: ["v*", "V*"]
   pull_request:
   workflow_dispatch:
 
